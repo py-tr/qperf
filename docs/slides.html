@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qperf · slides</title>
+<style>
+:root{--bg:#0e1117;--panel:#151a23;--line:#232a36;--ink:#e8edf5;--mut:#9aa4b2;--faint:#6b7585;--accent:#4c8dff;--lock:#ff6b6b;--cpu:#f2c14e;--run:#3ecf8e;--wait:#8f9cf0;--mono:ui-monospace,"Cascadia Code","JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:#07090c;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+code,.mono{font-family:var(--mono)}
+.deck{display:flex;flex-direction:column;align-items:center;gap:28px;padding:28px 0}
+.s{width:1280px;height:720px;background:linear-gradient(#ffffff05 1px,transparent 1px) 0 0/100% 48px,radial-gradient(900px 500px at 85% -10%,#4c8dff1c,transparent 60%),var(--bg);position:relative;overflow:hidden;padding:60px 76px;box-shadow:0 10px 40px #000a;flex:none}
+.s .n{position:absolute;left:76px;bottom:28px;font:500 13px var(--mono);color:var(--faint);letter-spacing:.08em}
+.s .lab{position:absolute;right:76px;bottom:28px;font-size:13px;color:var(--faint)}
+.kick{font:500 14px var(--mono);color:var(--mut);letter-spacing:.08em;text-transform:uppercase;display:flex;gap:10px;align-items:center}
+.kick:before{content:"";width:10px;height:10px;border-radius:2px;background:var(--accent);display:inline-block}
+h1{font-size:84px;line-height:1.04;letter-spacing:-.03em;margin:18px 0 0;font-weight:780;max-width:1000px}
+h1 span{display:block;color:var(--ink)}
+.statebar{display:flex;height:7px;border-radius:4px;overflow:hidden;width:260px;margin:26px 0 0}.statebar i{display:block}
+h2{font-size:52px;line-height:1.08;letter-spacing:-.025em;margin:14px 0 24px;font-weight:760}
+p,li{font-size:23px;line-height:1.5;color:#c5cdd9} b{color:var(--ink)}
+.two{display:grid;grid-template-columns:5fr 7fr;gap:52px;align-items:start}
+.img{width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+.src{font-size:15px;color:var(--faint);margin-top:12px}
+.big{font:800 190px/1 system-ui,sans-serif;letter-spacing:-.04em;color:var(--lock)}
+.big small{font-size:76px;color:var(--ink);font-weight:650;letter-spacing:-.02em}
+.rows .r{display:grid;grid-template-columns:300px 1fr;gap:24px;padding:13px 0;border-bottom:1px solid var(--line);font-size:21px;color:#c5cdd9}
+.rows .r:first-child{border-top:1px solid var(--line)} .rows .r div:first-child{font-weight:650;color:var(--ink)} .rows .mono{color:var(--faint);font-size:16px}
+.term{background:#090b0f;border:1px solid var(--line);color:#cfd6e0;border-radius:12px;padding:22px 26px;font:20px/1.6 var(--mono);white-space:pre}
+.term .k{color:#7aa7ff}.term .p{color:var(--run)}.term .f{color:var(--lock)}.term .c{color:var(--faint)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.dark{background:var(--bg)}
+.hint{position:fixed;right:18px;bottom:14px;color:var(--faint);font-size:13px}
+@media print{@page{size:1280px 720px;margin:0}html,body{background:var(--bg)}.deck{display:block;padding:0}.s{box-shadow:none;page-break-after:always;break-after:page}.hint{display:none}}
+</style></head><body><div class="deck">
+
+<div class="s"><div class="kick">qperf · a sampling profiler for QNX OS 8.0, joined with the kernel event trace</div>
+<h1>Find the thread that has your request.</h1><div class="statebar"><i style="flex:5;background:var(--lock)"></i><i style="flex:1;background:var(--cpu)"></i><i style="flex:1;background:var(--run)"></i><i style="flex:4;background:var(--wait)"></i></div>
+<p style="max-width:900px;margin-top:34px">I built qperf for developers of multi-process QNX systems: it follows a blocked request into
+the exact server thread that received it, with that thread's stack, its priority, and why it waited.</p>
+<div class="n">01</div><div class="lab">py-tr.github.io/qperf · Apache-2.0</div></div>
+
+<div class="s"><div class="two"><div><div class="kick">The problem</div><h2>On a microkernel, the time is in someone else's threads.</h2>
+<p>A driver or service is a process. A sampler sees that a client is blocked on a server process, but not which of its pool threads holds the request.</p></div>
+<div><img class="img" src="img/proc-vs-trace.png" alt="Sampling sees a process; the trace sees the thread"></div></div>
+<div class="n">02</div></div>
+
+<div class="s"><div class="kick">The idea, on real samples</div><h2>Same samples, with the kernel event trace.</h2>
+<img class="img" src="img/trace-off-on.png" alt="The same samples without and with the kernel event trace">
+<div class="src">Three readers call plain read() on a resource manager with a thread pool. The project's own demo programs, QNX OS 8.0 in QEMU; indicative.</div>
+<div class="n">03</div></div>
+
+<div class="s"><div class="two"><div><div class="kick">One slow read</div><h2>Thread by thread, from the trace.</h2>
+<p>The pool thread that received the read waited for a lock for <b>54 %</b> of it, ran briefly, then waited on the worker, which did the work.</p></div>
+<div><img class="img" src="img/replay.png" alt="Replay of one slow read across three threads"><div class="src">Interactive on the web page: press play.</div></div></div>
+<div class="n">04</div></div>
+
+<div class="s"><div class="kick">The finding · per request</div>
+<div class="big" style="margin-top:40px">3291 <small>of 3294</small></div>
+<p style="font-size:34px;line-height:1.3;max-width:1050px;margin-top:26px">priority-30 requests waited for a lock while a <b style="color:var(--wait)">priority-10</b> request was being served: 50 % of their time.</p>
+<p style="font-size:20px;color:var(--mut)">The holder is inferred (qperf records no lock owner); its priority reached 30, QNX mutexes use priority inheritance, the likely reason.</p>
+<div class="n">05</div><div class="lab">own demo · QEMU · indicative</div></div>
+
+<div class="s"><div class="two"><div><div class="kick">The report</div><h2>It says it in one sentence.</h2>
+<p>"Requests to qd_sensor spent <b>65 %</b> of their time waiting for a lock", with the framework function the pool threads wait in and the documented fix.</p></div>
+<div><img class="img" src="img/finding.png" alt="The findings at the top of the report"></div></div>
+<div class="n">06</div></div>
+
+<div class="s"><div class="kick">Fix &amp; CI</div><h2>Two documented calls. A check that stays green.</h2>
+<div class="pair"><div class="term"><span class="p">iofunc_attr_unlock</span>(&amp;attr);
+MsgSend(worker_coid, ...);
+<span class="p">iofunc_attr_lock</span>(&amp;attr);</div>
+<div class="term"><span class="k">$</span> ./qperf check before/
+<span class="f">FAIL</span>  lock share 65.4 %   <span class="c">exit 1</span>
+<span class="k">$</span> ./qperf check after/
+<span class="p">PASS</span>  lock share 0.0 %    <span class="c">exit 0</span></div></div>
+<p style="margin-top:26px"><b>Fresh recordings: the planted lock fails in 5 of 5, the fixed build passes in 5 of 5.</b> A classic resource-manager mistake: the attribute lock held across a blocking call. After the fix the lock wait drops from a third of all samples to zero, and the next finding points at the worker.</p>
+<div class="n">07</div></div>
+
+<div class="s"><div class="kick">How it works</div><h2 style="margin-bottom:20px">Samples + the kernel event trace, joined.</h2>
+<img class="img" src="img/how-it-works.png" alt="qperf on the QNX target and on the host" style="height:500px;object-fit:contain;background:var(--bg)">
+<div class="n">08</div></div>
+
+<div class="s"><div class="kick">Built on QNX</div><h2 style="margin-bottom:22px">Thread priorities, message passing, resource managers.</h2>
+<div class="rows">
+ <div class="r"><div>Hold one thread</div><div>ThreadCtlExt + procfs copy registers and stack <span class="mono">· qps.c sample_hold()</span></div></div>
+ <div class="r"><div>Kernel event trace</div><div>tracelogger + libtraceparser: who received each message <span class="mono">· qjoin.c cb_rx()</span></div></div>
+ <div class="r"><div>Priorities per hop</div><div>at receive and the highest during the request <span class="mono">· qjoin.c</span></div></div>
+ <div class="r"><div>Resource managers</div><div>read() into the pool thread and io_read <span class="mono">· qd_sensor.c io_read()</span></div></div>
+ <div class="r"><div>Non-root · two architectures</div><div>procmgr abilities (on -A) · x86_64 and aarch64</div></div>
+</div><div class="n">09</div></div>
+
+<div class="s"><div class="kick">Why it is built this way</div><h2 style="margin-bottom:18px">Common failure modes, avoided.</h2>
+<div class="rows">
+ <div class="r"><div>Needs frame pointers</div><div>unwinds from .eh_frame: stripped zstd 1.6.0, every stack to its entry point</div></div>
+ <div class="r"><div>/proc names a process</div><div>joins the kernel's receive and reply events: 100 % in the checks</div></div>
+ <div class="r"><div>Snapshots miss short waits</div><div>samples at 100 Hz, receive-to-reply timelines from the trace</div></div>
+ <div class="r"><div>Sampler below its targets</div><div>SCHED_FIFO above them; CPU time from the trace, within the pre-written band</div></div>
+ <div class="r"><div>Stale host binaries</div><div>build-ids read from target memory are checked</div></div>
+</div><div class="n">10</div></div>
+
+<div class="s"><div class="two"><div><div class="kick">Proof</div><h2>26 checks boot QNX 8.0.</h2>
+<p>Pass bands written down and dated before the runs; exceptions noted. Full run on 12 Dec: 25 passed, the 26th on a re-run after a test-script fix; the quick set again on the final code.</p>
+<div class="src">The project's own test programs, QNX OS 8.0 in QEMU (x86_64, aarch64); indicative. Not tested on real hardware.</div></div>
+<div><img class="img" src="img/checks.png" alt="Run summaries of the 26 checks" style="height:560px;object-fit:contain;background:#fff"></div></div>
+<div class="n">11</div></div>
+
+<div class="s dark"><div class="kick">Try it</div><h1 style="font-size:76px">One minute, no QNX needed.</h1>
+<div class="term" style="margin-top:36px;background:#161b24">$ git clone https://github.com/py-tr/qperf &amp;&amp; cd qperf
+$ ./qperf diff docs/before.folded docs/after.folded</div>
+<p style="margin-top:28px">py-tr.github.io/qperf · github.com/py-tr/qperf · Apache-2.0 · one of several separate projects by one entrant; no shared code.</p>
+<div class="n">12</div></div>
+
+</div><div class="hint">← → to move · print to PDF for a copy</div>
+<script>
+const S=[...document.querySelectorAll('.s')];let i=0;
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))i=Math.min(S.length-1,i+1);else if(['ArrowLeft','PageUp'].includes(e.key))i=Math.max(0,i-1);else return;e.preventDefault();S[i].scrollIntoView({behavior:'smooth',block:'center'});});
+</script></body></html>

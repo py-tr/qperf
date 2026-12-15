@@ -1,0 +1,113 @@
+qd_reader (299029);[QNX system code];run;[QNX system code] 339
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 10];[QNX system code] 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 10];[QNX system code];io_read;[QNX system code] 199
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10];[QNX system code];serve;[QNX system code] 3
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10];[QNX system code];serve;worker_compute 55
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10];[server thread sampled outside this request] 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10→30];[QNX system code];serve;[QNX system code] 2
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10→30];[QNX system code];serve;worker_compute 19
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10→30];[server thread sampled outside this request] 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10];[QNX system code];serve;[QNX system code];[RECEIVE] 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10];[QNX system code];serve;worker_compute 92
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10];[server thread sampled outside this request] 9
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10→30];[QNX system code];serve;worker_compute 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 10];[QNX system code];io_read;[QNX system code];[queued at qd_worker: not received yet] 8
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 10];[QNX system code];io_read;sensor_filter 8
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 10→30];[QNX system code];io_read;[QNX system code] 2
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 30];[QNX system code];[RECEIVE] 2
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 30];[QNX system code];io_read;[QNX system code] 4
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 30];[QNX system code];serve;[QNX system code] 2
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 30];[QNX system code];serve;worker_compute 103
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 30];[server thread sampled outside this request] 12
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 30];[QNX system code];serve;[QNX system code] 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 30];[QNX system code];serve;worker_compute 106
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 30];[server thread sampled outside this request] 9
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 30];[QNX system code];io_read;[QNX system code];[REPLY → qd_worker: not joined] 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 30];[QNX system code];io_read;[QNX system code];[queued at qd_worker: not received yet] 13
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 30];[QNX system code];io_read;sensor_filter 15
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 2 · prio 30];[server thread sampled outside this request] 5
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 10];[QNX system code];io_read 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 10];[QNX system code];io_read;[QNX system code] 198
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10];[QNX system code];serve;[QNX system code] 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10];[QNX system code];serve;worker_compute 56
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10];[server thread sampled outside this request] 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10→30];[QNX system code];serve;[QNX system code] 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10→30];[QNX system code];serve;worker_compute 14
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10];[QNX system code];serve;[QNX system code] 3
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10];[QNX system code];serve;worker_compute 92
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10];[server thread sampled outside this request] 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 10];[QNX system code];io_read;[QNX system code];[REPLY → qd_worker: not joined] 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 10];[QNX system code];io_read;[QNX system code];[queued at qd_worker: not received yet] 6
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 10];[QNX system code];io_read;sensor_filter 11
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 10];[server thread sampled outside this request] 4
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 10→30];[QNX system code] 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 10→30];[QNX system code];io_read;[QNX system code] 5
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 30];[QNX system code];io_read;[QNX system code] 3
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 30];[QNX system code];serve;[QNX system code] 6
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 30];[QNX system code];serve;worker_compute 110
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 30];[server thread sampled outside this request] 4
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 30];[QNX system code];serve;[QNX system code] 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 30];[QNX system code];serve;worker_compute 101
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 30];[server thread sampled outside this request] 7
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 30];[QNX system code];io_read;[QNX system code];[queued at qd_worker: not received yet] 14
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 30];[QNX system code];io_read;sensor_filter 7
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 3 · prio 30];[server thread sampled outside this request] 15
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 10];[QNX system code];io_read;[QNX system code] 211
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10];[QNX system code];serve;worker_compute 72
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10→30];[QNX system code];serve;[QNX system code] 3
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10→30];[QNX system code];serve;worker_compute 25
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10→30];[server thread sampled outside this request] 2
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10];[QNX system code];serve;[QNX system code] 4
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10];[QNX system code];serve;worker_compute 108
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10];[server thread sampled outside this request] 5
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10→30];[QNX system code];serve;[QNX system code] 2
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 10];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10→30];[QNX system code];serve;worker_compute 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 10];[QNX system code];io_read;[QNX system code];[REPLY → qd_worker: not joined] 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 10];[QNX system code];io_read;[QNX system code];[queued at qd_worker: not received yet] 8
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 10];[QNX system code];io_read;sensor_filter 10
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 10];[server thread sampled outside this request] 6
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 10→30];[QNX system code];io_read;[QNX system code] 4
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 10→30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10];[QNX system code];serve;worker_compute 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 30];[QNX system code];io_read;[QNX system code] 2
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 30];[QNX system code];serve;[QNX system code] 4
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 30];[QNX system code];serve;worker_compute 106
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 30];[server thread sampled outside this request] 5
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 30];[QNX system code];serve;[QNX system code] 3
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 30];[QNX system code];serve;worker_compute 86
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 30];[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 30];[server thread sampled outside this request] 4
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 30];[QNX system code];io_read;[QNX system code];[REPLY → qd_worker: not joined] 1
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 30];[QNX system code];io_read;[QNX system code];[queued at qd_worker: not received yet] 14
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 30];[QNX system code];io_read;sensor_filter 7
+qd_reader (299029);[QNX system code];run;[QNX system code];[MsgSend → qd_sensor tid 4 · prio 30];[server thread sampled outside this request] 18
+qd_reader (299029);[QNX system code];run;reader_parse 15
+qd_reader (299029);_start;main;[QNX system code];[NANOSLEEP] 802
+qd_sensor (282644);[QNX system code] 11
+qd_sensor (282644);[QNX system code];[RECEIVE] 353
+qd_sensor (282644);[QNX system code];io_read 1
+qd_sensor (282644);[QNX system code];io_read;[QNX system code] 628
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10];[QNX system code];serve;[QNX system code] 4
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10];[QNX system code];serve;worker_compute 184
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10];[server thread sampled outside this request] 2
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10→30];[QNX system code];serve;[QNX system code] 6
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10→30];[QNX system code];serve;worker_compute 59
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 10→30];[server thread sampled outside this request] 3
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 30];[QNX system code];serve;[QNX system code] 12
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 30];[QNX system code];serve;worker_compute 329
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 2 · prio 30];[server thread sampled outside this request] 21
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10];[QNX system code];serve;[QNX system code] 7
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10];[QNX system code];serve;[QNX system code];[RECEIVE] 1
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10];[QNX system code];serve;worker_compute 296
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10];[server thread sampled outside this request] 15
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10→30];[QNX system code];serve;[QNX system code] 2
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 10→30];[QNX system code];serve;worker_compute 2
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 30];[QNX system code];serve;[QNX system code] 5
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 30];[QNX system code];serve;worker_compute 298
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[MsgSend → qd_worker tid 3 · prio 30];[server thread sampled outside this request] 21
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[REPLY → qd_worker: not joined] 4
+qd_sensor (282644);[QNX system code];io_read;[QNX system code];[queued at qd_worker: not received yet] 64
+qd_sensor (282644);[QNX system code];io_read;sensor_filter 78
+qd_sensor (282644);_start;main;[QNX system code];[NANOSLEEP] 802
+qd_worker (282643);[QNX system code];serve;[QNX system code] 96
+qd_worker (282643);[QNX system code];serve;[QNX system code];[RECEIVE] 270
+qd_worker (282643);[QNX system code];serve;worker_compute 1238
+qd_worker (282643);_start;main;[QNX system code];[NANOSLEEP] 802

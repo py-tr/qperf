@@ -1,0 +1,28 @@
+# Host-side checks that need no QNX target: the report logic unit tests and the no-QNX diff of the published recordings.
+name: host tests
+on: [push, pull_request]
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyelftools
+      - run: python3 -m unittest discover -s host/tests -v
+      - run: ./qperf diff docs/before.folded docs/after.folded -o diff.html
+      - run: sh check/replay-ab.sh   # the A/B CI gate on the two real recordings shipped in docs/evidence
+      - run: sh check/try-without-qnx.sh   # report, diff, check and mcp on the same recordings
+  action-selftest:
+    # the reusable action (action.yml) on the fixed recording shipped in docs/evidence: must pass
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p rec
+          for f in samples join; do gzip -dc docs/evidence/ab-2026-12-15/recordings/fixed/$f.jsonl.gz > rec/$f.jsonl; done
+      - uses: ./
+        with:
+          recording: rec
+          args: --max-lock-share 0.2

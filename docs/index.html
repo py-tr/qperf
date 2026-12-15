@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qperf · find the thread that has your request</title>
+<meta name="description" content="qperf is a sampling profiler for QNX OS 8.0, joined with the kernel event trace. It follows a blocked read() or MsgSend into the exact server thread that received it: its stack, its priority, and why it waited.">
+<meta name="theme-color" content="#0e1117">
+<style>
+:root{--bg:#0e1117;--panel:#151a23;--line:#232a36;--ink:#e8edf5;--mut:#9aa4b2;--faint:#6b7585;
+--accent:#4c8dff;--lock:#ff6b6b;--cpu:#f2c14e;--run:#3ecf8e;--wait:#8f9cf0;--mono:ui-monospace,"Cascadia Code","JetBrains Mono","SF Mono",Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+code,.mono{font-family:var(--mono);font-size:.9em}
+code{background:#ffffff0f;border:1px solid #ffffff12;padding:1px 6px;border-radius:6px;color:#dfe6f1}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.grid-bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(1200px 600px at 75% -10%,#4c8dff1f,transparent 60%),linear-gradient(#ffffff06 1px,transparent 1px) 0 0/100% 48px,var(--bg)}
+nav{position:sticky;top:0;z-index:20;background:#0e1117cc;backdrop-filter:blur(12px) saturate(1.3);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:24px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:760;font-size:19px;letter-spacing:-.01em}.logo:hover{text-decoration:none}
+.glyph{display:grid;gap:3px;width:22px}.glyph i{height:4px;border-radius:2px;display:block}
+.glyph i:nth-child(1){background:var(--wait);width:100%}.glyph i:nth-child(2){background:var(--lock);width:70%}.glyph i:nth-child(3){background:var(--run);width:85%}
+.links{display:flex;gap:22px;margin-left:auto;font-size:15px}.links a{color:var(--mut)}.links a:hover{color:var(--ink);text-decoration:none}
+.gh{border:1px solid var(--line);color:var(--ink)!important;padding:7px 14px;border-radius:8px;background:var(--panel)}
+@media(max-width:900px){.links a:not(.gh){display:none}}
+.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center;padding:84px 0 70px}
+.eyebrow{font:500 13px var(--mono);color:var(--mut);letter-spacing:.06em}.eyebrow b{color:var(--run);font-weight:500}
+h1{font-size:clamp(40px,5.4vw,68px);line-height:1.04;letter-spacing:-.03em;margin:16px 0 20px;font-weight:780}
+.statebar{display:flex;height:6px;border-radius:3px;overflow:hidden;width:220px;margin:0 0 24px}.statebar i{display:block}
+.lede{font-size:19px;color:#c5cdd9;max-width:560px;margin:0 0 30px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 18px;border-radius:10px;font-weight:650;font-size:15.5px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+.btn:hover{text-decoration:none;border-color:#3a4456}.btn.go{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 8px 30px #4c8dff40}
+.meta{margin-top:22px;font-size:13.5px;color:var(--faint)}
+.tv{background:linear-gradient(180deg,var(--panel),#11151d);border:1px solid var(--line);border-radius:16px;box-shadow:0 40px 80px #00000070;overflow:hidden}
+.tv-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font:500 12.5px var(--mono);color:var(--mut)}
+.tv-top .dot{width:8px;height:8px;border-radius:50%;background:var(--run);box-shadow:0 0 10px var(--run)}.tv-top .t{margin-left:auto;color:var(--ink)}
+.tv-body{padding:18px 18px 8px}
+.tl{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin-bottom:14px}
+.tl .who{font:500 12.5px var(--mono);color:var(--ink);line-height:1.3}.tl .who small{display:block;color:var(--faint);font-size:11px}
+.trk{position:relative;height:24px;background:#0d1016;border-radius:5px;overflow:hidden;border:1px solid #1d2430}
+.trk .sg{position:absolute;top:0;bottom:0;transform-origin:left;transform:scaleX(0)}
+.tv-log{border-top:1px solid var(--line);padding:10px 18px 14px;font:12.5px/1.75 var(--mono);color:var(--mut);height:150px;overflow:hidden}
+.tv-log div{opacity:0;transform:translateY(4px);transition:.3s;white-space:pre}.tv-log div.on{opacity:1;transform:none}.tv-log b{font-weight:500}
+.key{display:flex;gap:14px;flex-wrap:wrap;padding:0 18px 14px;font-size:12px;color:var(--mut)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+@media(max-width:980px){.hero{grid-template-columns:1fr;padding-top:56px}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.st{padding:22px 24px;border-right:1px solid var(--line)}.st:last-child{border-right:0}
+.st .v{font:700 32px/1.1 var(--mono);letter-spacing:-.02em}.st .l{font-size:14px;color:var(--mut);margin-top:6px}
+.st:nth-child(1) .v{color:var(--lock)}.st:nth-child(2) .v{color:var(--accent)}.st:nth-child(3) .v{color:var(--run)}.st:nth-child(4) .v{color:var(--cpu)}
+.cap{font-size:13px;color:var(--faint);margin-top:10px}
+@media(max-width:860px){.stats{grid-template-columns:1fr 1fr}.st:nth-child(2){border-right:0}.st:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+section{padding:120px 0 0}
+.tag{font:500 13px var(--mono);letter-spacing:.06em;display:inline-flex;gap:10px;align-items:center;color:var(--mut)}.tag i{width:10px;height:10px;border-radius:2px;display:inline-block}
+h2{font-size:clamp(32px,3.8vw,48px);line-height:1.1;letter-spacing:-.025em;margin:14px 0 16px;font-weight:760;max-width:820px}
+.intro{font-size:18.5px;color:#c5cdd9;max-width:720px}.src{font-size:13px;color:var(--faint);margin-top:12px}
+.story{display:grid;grid-template-columns:1fr 1.15fr;gap:56px;margin-top:40px}
+.steps .stp{min-height:64vh;display:flex;flex-direction:column;justify-content:center;opacity:.35;transition:opacity .4s}.steps .stp.on{opacity:1}
+.stp h3{font-size:26px;letter-spacing:-.015em;margin:8px 0 10px}.stp p{color:#c5cdd9;margin:0}
+.stage{position:sticky;top:110px;height:min(560px,72vh);background:linear-gradient(180deg,var(--panel),#11151d);border:1px solid var(--line);border-radius:16px;padding:18px}
+.stage svg{width:100%;height:100%}.stage .cap2{position:absolute;left:20px;bottom:14px;font:500 12.5px var(--mono);color:var(--mut)}
+@media(max-width:980px){.story{grid-template-columns:1fr}.stage{position:relative;top:0;height:420px}.steps .stp{min-height:auto;padding:26px 0;opacity:1}}
+.n-box{fill:#0d1016;stroke:#3a4456;stroke-width:2}.n-t{fill:var(--ink);font:600 15px system-ui,sans-serif}.n-s{fill:var(--mut);font:12px var(--mono)}
+.edge{stroke:#5a6578;stroke-width:3;fill:none;transition:opacity .5s}
+.lnk{stroke:var(--accent);stroke-width:3.5;fill:none;stroke-dasharray:260;stroke-dashoffset:260;transition:stroke-dashoffset .8s ease}
+.thr,.lockb,.big-n,.okb{opacity:0;transition:opacity .5s}.procbox{transition:opacity .5s}
+.s1 .lnk,.s2 .lnk,.s3 .lnk{stroke-dashoffset:0}.s1 .thr,.s2 .thr,.s3 .thr{opacity:1}.s1 .edge,.s2 .edge,.s3 .edge{opacity:.15}
+.s1 .procbox,.s2 .procbox,.s3 .procbox{opacity:.25}.s2 .lockb,.s2 .big-n,.s3 .okb{opacity:1}
+.board{margin-top:36px;background:linear-gradient(180deg,var(--panel),#11151d);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+.bh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.bh h3{margin:0;font-size:18px}.bh .mono{color:var(--mut);font-size:13px}
+.play{margin-left:auto;background:var(--accent);color:#fff;border:0;border-radius:9px;padding:9px 16px;font:650 14.5px system-ui,sans-serif;cursor:pointer}
+.lane{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:center;margin-top:16px}
+.lane .who{font:500 14px var(--mono)}.lane .who small{display:block;color:var(--faint);font:12px system-ui,sans-serif}
+.track{position:relative;height:30px;background:#0d1016;border:1px solid #1d2430;border-radius:6px;overflow:hidden}.seg{position:absolute;top:0;bottom:0}
+.tracks{position:relative}.phb{position:absolute;top:-6px;bottom:-6px;width:2px;background:#fff;box-shadow:0 0 12px #fff8;pointer-events:none}
+.ev{display:grid;grid-template-columns:repeat(5,1fr);margin-top:20px;border-top:1px solid var(--line)}
+.ev button{all:unset;cursor:pointer;padding:12px 10px 4px 0;font-size:13.5px;color:var(--mut);border-top:2px solid transparent;margin-top:-1px}
+.ev button b{display:block;color:var(--ink);font-size:14px}.ev button.on{border-top-color:var(--accent);color:#c5cdd9}
+@media(max-width:820px){.ev{grid-template-columns:1fr 1fr}.lane{grid-template-columns:1fr}}
+.rx{margin-top:36px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.rx-top{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:#11151d}.rx-top i{width:10px;height:10px;border-radius:50%;background:#3a4456}
+.rx-tabs{display:flex;gap:4px;margin-left:16px;flex-wrap:wrap}
+.rx-tabs button{all:unset;cursor:pointer;font:500 13px var(--mono);color:var(--mut);padding:6px 12px;border-radius:7px}.rx-tabs button.on{background:#ffffff12;color:var(--ink)}
+.rx-body{background:#fff;min-height:300px}.rx-body img{width:100%;display:block}
+.rx-note{padding:12px 16px;font-size:14px;color:var(--mut);border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:start;margin-top:36px}@media(max-width:980px){.two{grid-template-columns:1fr}}
+.term{background:#090b0f;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 30px 60px #0006}
+.term-top{display:flex;gap:7px;padding:10px 14px;border-bottom:1px solid var(--line)}.term-top i{width:10px;height:10px;border-radius:50%;background:#2c3442}
+.term pre{margin:0;padding:18px 20px;font:13.5px/1.7 var(--mono);color:#cfd6e0;white-space:pre-wrap;min-height:330px}
+.k{color:#7aa7ff}.p{color:var(--run)}.f{color:var(--lock)}.c{color:var(--faint)}
+.cur{display:inline-block;width:8px;height:15px;background:#cfd6e0;vertical-align:-2px;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:36px}
+.ft{background:var(--panel);padding:24px}.ft .ic{font:600 12px var(--mono);display:inline-block;padding:3px 9px;border-radius:6px;margin-bottom:12px}
+.ft h3{margin:0 0 6px;font-size:18px}.ft p{margin:0;color:var(--mut);font-size:15px}@media(max-width:900px){.feat{grid-template-columns:1fr}}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:30px}
+.ck{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:12.5px var(--mono);display:flex;gap:10px;align-items:center}
+.ck b{font-weight:600;font-size:11px;padding:2px 7px;border-radius:5px;background:#3ecf8e22;color:var(--run)}.ck.fail b{background:#ff6b6b22;color:var(--lock)}.ck.fail{border-color:#ff6b6b44}
+.rows{margin-top:8px}.row{display:grid;grid-template-columns:220px 1fr;gap:20px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.row:first-child{border-top:1px solid var(--line)}.row .a{font-weight:650}.row .b{color:#c5cdd9}.row .b .mono{color:var(--faint);white-space:nowrap}@media(max-width:700px){.row{grid-template-columns:1fr;gap:2px}}
+.tries{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.try{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;position:relative}
+.try h3{margin:0 0 10px;font-size:16px}.try pre{margin:0;font:13px/1.7 var(--mono);color:#cfd6e0;white-space:pre-wrap;background:#090b0f;border:1px solid var(--line);border-radius:10px;padding:14px}
+.copy{all:unset;position:absolute;top:16px;right:16px;cursor:pointer;font:500 12px var(--mono);color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+@media(max-width:980px){.tries{grid-template-columns:1fr}}
+.video{position:relative;padding-top:56.25%;background:#090b0f;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:30px}
+.video iframe,.video img{position:absolute;inset:0;width:100%;height:100%;border:0}.video img{object-fit:cover;opacity:.13;filter:blur(3px) saturate(.6)}.video .vp{position:absolute;inset:0;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;text-align:center;color:var(--mut);font:14px/1.7 var(--mono);padding:20px}.video .pb{width:78px;height:78px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;padding-left:5px;box-shadow:0 10px 40px #4c8dff60}
+details{border-bottom:1px solid var(--line);padding:16px 0}details summary{cursor:pointer;font-weight:650;font-size:17px;list-style:none}
+details summary::before{content:"+ ";color:var(--accent);font-family:var(--mono)}details[open] summary::before{content:"− "}details p{color:#c5cdd9;margin:10px 0 0}
+.endcta{margin-top:120px;padding:64px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+footer{padding:34px 0 70px;font-size:13.5px;color:var(--faint)}footer a{color:var(--mut)}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}
+img{max-width:100%}.two>*,.story>*,.hero>*{min-width:0}
+</style></head><body><div class="grid-bg"></div>
+
+<nav><div class="wrap">
+ <a class="logo" href="#"><span class="glyph"><i></i><i></i><i></i></span>qperf</a>
+ <div class="links"><a href="#story">How it sees</a><a href="#why">Why it matters</a><a href="#replay">Replay</a><a href="#report">The report</a><a href="#ci">CI</a><a href="#inside">Inside</a><a href="#trust">Proof</a><a href="#try">Try it</a><a href="slides.html">Slides</a><a class="gh" href="https://github.com/py-tr/qperf">GitHub ↗</a></div>
+</div></nav>
+
+<main class="wrap">
+<div class="hero">
+ <div>
+  <div class="eyebrow"><b>●</b> REC · a sampling profiler for QNX OS 8.0, joined with the kernel event trace</div>
+  <h1>Find the thread that has your request.</h1>
+  <div class="statebar"><i style="flex:5;background:var(--lock)"></i><i style="flex:1;background:var(--cpu)"></i><i style="flex:1;background:var(--run)"></i><i style="flex:4;background:var(--wait)"></i></div>
+  <p class="lede">On QNX a slow <code>read()</code> spends its time in another process. I built qperf to join sampled stacks
+  with the kernel event trace, so each blocked request continues into the exact thread that received it: its stack, its
+  priority, and why it waited.</p>
+  <div class="btns"><a class="btn go" href="#replay">▶ Replay a slow request</a><a class="btn" href="sample-report.html">Real report</a><a class="btn" href="#try">Try it</a></div>
+  <div class="meta">For developers of multi-process QNX systems · unmodified, stripped binaries · x86_64 and aarch64 · runs as an unprivileged user (root only starts it; checked on x86_64 and aarch64) · Apache-2.0</div>
+ </div>
+ <div class="tv" aria-label="A recorded request replayed from the kernel event trace">
+  <div class="tv-top"><span class="dot"></span>qperf · one read() from the recording<span class="t" id="tvt">0 %</span></div>
+  <div class="tv-body" id="tvb"></div>
+  <div class="key"><span><i style="background:var(--lock)"></i>lock</span><span><i style="background:var(--cpu)"></i>CPU wait</span><span><i style="background:var(--run)"></i>running</span><span><i style="background:var(--wait)"></i>waiting on a server</span></div>
+  <div class="tv-log" id="tvl"></div>
+ </div>
+</div>
+
+<div class="stats rv">
+ <div class="st"><div class="v" data-count="3291">3291</div><div class="l">of 3294 urgent requests waited for a lock while a priority-10 request was served</div></div>
+ <div class="st"><div class="v">18 / 18</div><div class="l">hop checks against the servers' own logs: every sample on the right thread, 0 wrong</div></div>
+ <div class="st"><div class="v">5/5 · 5/5</div><div class="l">fresh recordings: the planted lock fails qperf check, the fixed build passes <a href="https://github.com/py-tr/qperf/blob/main/docs/evidence/ab-2026-12-15/README.md">evidence</a></div></div>
+ <div class="st"><div class="v">33.3 → 0 %</div><div class="l">lock-wait samples after a two-call fix, shown by <code>qperf diff</code></div></div>
+</div>
+<div class="cap">All figures: the project's own demo and test programs on QNX OS 8.0 in QEMU; indicative only.</div>
+
+<section id="story">
+ <div class="tag"><i style="background:var(--wait)"></i>REPLY_BLOCKED · how it sees</div>
+ <h2>Sampling sees a process. The trace sees the thread.</h2>
+ <p class="intro">On a microkernel a driver or service is a process, so a request's time is spent in someone else's threads.
+ Scroll through what qperf adds.</p>
+ <div class="story">
+  <div class="steps">
+   <div class="stp" data-s="0"><span class="tag"><i style="background:#5a6578"></i>01 · SAMPLING ONLY</span><h3>Three threads, three identical waits.</h3><p>Three readers call plain <code>read()</code> on <code>qd_sensor</code>, a resource manager with a thread pool. From <code>/proc</code>, each is reply-blocked on the same process: which pool thread holds which read is unknown.</p></div>
+   <div class="stp" data-s="1"><span class="tag"><i style="background:var(--accent)"></i>02 · + KERNEL EVENT TRACE</span><h3>Each read lands on its thread.</h3><p><code>tracelogger</code> records which thread received each message. qperf joins every reply-blocked sample to it, so each read continues into its pool thread, and on into the worker.</p></div>
+   <div class="stp" data-s="2"><span class="tag"><i style="background:var(--lock)"></i>03 · MUTEX</span><h3>All three wait for a lock.</h3><p>3291 of 3294 priority-30 requests waited for a lock while exactly one other pool thread was serving a priority-10 request. Its priority reached 30 (QNX mutexes use priority inheritance, the likely reason), and the urgent requests still waited. qperf records no lock owner: the holder is inferred.</p></div>
+   <div class="stp" data-s="3"><span class="tag"><i style="background:var(--run)"></i>04 · RUNNING</span><h3>Two documented calls later, the lock wait is gone.</h3><p>The handler kept the attribute lock across a blocking call. <code>iofunc_attr_unlock()</code> before it and <code>iofunc_attr_lock()</code> after: the lock wait drops from a third of all samples to zero.</p></div>
+  </div>
+  <div class="stage"><svg viewBox="0 0 560 520" id="ssvg" class="s0">
+   <g font-family="system-ui,sans-serif">
+    <rect class="n-box" x="20" y="70" width="150" height="70" rx="12"/><text class="n-t" x="40" y="101">reader 2</text><text class="n-s" x="40" y="122">prio 10</text>
+    <rect class="n-box" x="20" y="225" width="150" height="70" rx="12"/><text class="n-t" x="40" y="256">reader 3</text><text class="n-s" x="40" y="277">prio 10</text>
+    <rect class="n-box" x="20" y="380" width="150" height="70" rx="12" style="stroke:var(--lock)"/><text class="n-t" x="40" y="411">reader 4</text><text class="n-s" x="40" y="432" style="fill:var(--lock)">prio 30 · urgent</text>
+    <g class="procbox"><rect class="n-box" x="300" y="190" width="220" height="140" rx="16" style="stroke-dasharray:6 6"/><text class="n-t" x="330" y="252">qd_sensor</text><text class="n-s" x="330" y="276">which thread?</text></g>
+    <path class="edge" d="M170 105 C240 105 240 230 300 240"/><path class="edge" d="M170 260 L300 260"/><path class="edge" d="M170 415 C240 415 240 290 300 280"/>
+    <path class="lnk" d="M170 105 L330 105"/><path class="lnk" d="M170 260 L330 260"/><path class="lnk" d="M170 415 L330 415"/>
+    <g class="thr">
+     <rect x="330" y="70" width="200" height="70" rx="12" fill="#16264a" stroke="var(--accent)" stroke-width="2"/><text class="n-t" x="350" y="101">pool thread 4</text><text class="n-s" x="350" y="122">received at 10 → 30</text>
+     <rect x="330" y="225" width="200" height="70" rx="12" fill="#16264a" stroke="var(--accent)" stroke-width="2"/><text class="n-t" x="350" y="256">pool thread 2</text><text class="n-s" x="350" y="277">received at 10 → 30</text>
+     <rect x="330" y="380" width="200" height="70" rx="12" fill="#16264a" stroke="var(--accent)" stroke-width="2"/><text class="n-t" x="350" y="411">pool thread 3</text><text class="n-s" x="350" y="432">priority 30</text>
+    </g>
+    <g class="lockb"><rect x="440" y="52" width="104" height="26" rx="13" fill="var(--lock)"/><text x="452" y="70" font-size="13" fill="#fff" font-weight="700">LOCK WAIT</text>
+     <rect x="440" y="207" width="104" height="26" rx="13" fill="var(--lock)"/><text x="452" y="225" font-size="13" fill="#fff" font-weight="700">LOCK WAIT</text>
+     <rect x="440" y="362" width="104" height="26" rx="13" fill="var(--lock)"/><text x="452" y="380" font-size="13" fill="#fff" font-weight="700">LOCK WAIT</text></g>
+    <g class="big-n"><text x="20" y="40" font-size="26" font-weight="800" fill="var(--lock)">3291 of 3294</text><text x="200" y="40" font-size="13" fill="var(--mut)">urgent requests waited for a lock</text></g>
+    <g class="okb"><rect x="440" y="52" width="104" height="26" rx="13" fill="var(--run)"/><text x="458" y="70" font-size="13" fill="#0e1117" font-weight="700">RUNNING</text>
+     <rect x="440" y="207" width="104" height="26" rx="13" fill="var(--run)"/><text x="458" y="225" font-size="13" fill="#0e1117" font-weight="700">RUNNING</text>
+     <rect x="440" y="362" width="104" height="26" rx="13" fill="var(--run)"/><text x="458" y="380" font-size="13" fill="#0e1117" font-weight="700">RUNNING</text>
+     <text x="20" y="40" font-size="22" font-weight="800" fill="var(--run)">lock wait 33.3 % → 0.0 %</text><text x="20" y="500" font-size="13" fill="var(--mut)">qperf diff of the two recordings</text></g>
+   </g></svg><div class="cap2" id="scap">sampling only</div></div>
+ </div>
+</section>
+
+<section id="why">
+ <div class="tag"><i style="background:var(--lock)"></i>PRIORITY · why it matters</div>
+ <h2>Priorities keep urgent work on time. Here they were not enough.</h2>
+ <p class="intro"><b>Who it is for:</b> a camera or cockpit integrator on QNX 8.0 records a supplier's unmodified, stripped resource manager by process name in one command, sees which of its threads had the late request and why, and keeps the fix with <code>qperf check</code> on every change. <b>Reach, honestly:</b> the join applies to any server that receives with MsgReceive and replies with MsgReply before its next receive (deferred replies are not joined); shown here on my demo servers in QEMU, a third-party multi-process server is the next measurable step.</p>
+ <p class="intro">In the demo, 3291 of 3294 priority-30 requests waited for a lock while a priority-10 request was served: half their time. The holder's priority reached 30 (QNX mutexes use priority inheritance, the likely reason), yet the urgent requests still waited, because the lock was held across a call to another server. Nothing crashed and nothing logged an error. The mistake starts from a documented default: <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_lock_ocb_default.html"><code>iofunc_lock_ocb_default()</code></a> locks the attribute structure for each I/O message.</p>
+ <div class="feat rv">
+  <div class="ft"><span class="ic" style="background:#8f9cf022;color:var(--wait)">who</span><h3>Multi-process QNX integrations</h3><p>A client, a resource manager, a worker pool: the shape of a camera driver feeding perception, a cockpit service, an industrial controller. (Run on the project's own demo of this shape, on QEMU.)</p></div>
+  <div class="ft"><span class="ic" style="background:#4c8dff22;color:var(--accent)">find</span><h3>One command, nothing to change</h3><p>Unmodified, stripped binaries, by process name over ssh. No rebuild, no instrumentation; runs as an unprivileged user (root only starts it). One HTML report for the ticket.</p></div>
+  <div class="ft"><span class="ic" style="background:#ff6b6b22;color:var(--lock)">understand</span><h3>The thread, its priority, its wait</h3><p>Which server thread has each request, its priority at receive and during the request, and why it waits: a lock (with the framework function), a CPU, or the next server.</p></div>
+  <div class="ft"><span class="ic" style="background:#3ecf8e22;color:var(--run)">verify</span><h3>Diff the fix</h3><p><code>qperf diff</code> of two recordings: <code>[MUTEX]</code> 33.3 % → 0.0 % of samples after two documented calls.</p></div>
+  <div class="ft"><span class="ic" style="background:#f2c14e22;color:var(--cpu)">keep</span><h3>A rule in CI</h3><p><code>qperf check</code>: urgent requests must not wait behind lower-priority ones. Exit status and JUnit XML. Planted lock: FAIL 5 of 5; fixed: PASS 5 of 5.</p></div>
+  <div class="ft"><span class="ic" style="background:#ffffff14;color:var(--ink)">where</span><h3>QNX OS 8.0, x86_64 and aarch64</h3><p>Any Linux host with Python 3. Tested in QEMU, not on real hardware. Apache-2.0.</p></div>
+ </div>
+ <h3 style="margin:44px 0 6px;font-size:22px">Others hit this, then and now.</h3>
+ <div class="feat rv" style="margin-top:14px">
+  <div class="ft"><span class="ic" style="background:#3ecf8e22;color:var(--run)">Eclipse S-CORE · Dec 2026</span><p>An open-source automotive stack on QNX: &ldquo;moving execution off the server dispatch thread does not by itself transfer QNX priority inheritance to the worker.&rdquo; <a href="https://github.com/eclipse-score/communication/issues/1828">issue</a></p></div>
+  <div class="ft"><span class="ic" style="background:#4c8dff22;color:var(--accent)">QNX blog · 2026</span><p>&ldquo;When latency appears, developers need to determine whether it came from an AI workload, network activity, resource contention, middleware, an application, or the operating system.&rdquo; <a href="https://qnx.software/en/blog/2026/the-ros-ecosystem">blog</a></p></div>
+  <div class="ft"><span class="ic" style="background:#f2c14e22;color:var(--cpu)">QNX 8.0 docs</span><p>On resource manager thread pools: &ldquo;If there are too few, then requests may have to wait instead of being handled in parallel.&rdquo; <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.system.tuning/topic/networking_thread_pools.html">docs</a></p></div>
+  <div class="ft"><span class="ic" style="background:#ffffff14;color:var(--ink)">Stack Overflow · 2023</span><p>A developer reads raw tracelogger event lists to find why a 10 µs loop &ldquo;was nearly 3ms sometimes&rdquo;. <a href="https://stackoverflow.com/questions/75729952/thread-with-highest-priority255-running-too-much-time-on-qnx-7-1">question</a></p></div>
+  <div class="ft"><span class="ic" style="background:#8f9cf022;color:var(--wait)">QNX forum · 2008</span><p>&ldquo;If the process has multiple channels/threads however it won't show which thread it's blocked on, only the PID. I think that would be a useful feature.&rdquo; <a href="https://community.qnx.com/sf/discussion/do/listPosts/projects.core_os/discussion.newcode.topc4544">thread</a></p></div>
+  <div class="ft"><span class="ic" style="background:#ff6b6b22;color:var(--lock)">QNX forum · 2008</span><p>&ldquo;What should I do to have this multitheading work simultaneously, not one after another?&rdquo; The answer: the attribute structure is locked while in the handler. <a href="https://community.qnx.com/sf/go/projects.core_os/discussion.newcode.topc3369">thread</a></p></div>
+  <div class="ft"><span class="ic" style="background:#3ecf8e22;color:var(--run)">QNX 8.0 docs</span><p>&ldquo;the thread that received the message from the client should not block while waiting for the data.&rdquo; qperf shows where a handler does, and what it costs each request. <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.getting_started/topic/s1_resmgr_blocking_in_resmgr.html">docs</a></p></div>
+ </div>
+ <p class="src">The project's own demo programs on QNX OS 8.0 in QEMU; indicative. The lock holder is inferred: named only when there is exactly one candidate.</p>
+</section>
+
+<section id="replay">
+ <div class="tag"><i style="background:var(--accent)"></i>RECEIVE → REPLY · replay</div>
+ <h2>One slow read, thread by thread.</h2>
+ <p class="intro">A real request from the recording, replayed from the kernel trace. The pool thread that received it waits for
+ a lock for more than half of it, runs briefly, then waits on the worker, which does the work.</p>
+ <div class="board rv">
+  <div class="bh"><h3>read() by qd_reader · thread 3</h3><span class="mono" id="pct">0 % of the request</span><button class="play" id="play">▶ Play</button></div>
+  <div class="tracks" id="tracks"></div>
+  <div class="ev" id="ev"></div>
+ </div>
+ <div class="src">Recorded request of qd_reader thread 3; shares of its receive-to-reply time. Own demo programs, QNX OS 8.0 in QEMU.</div>
+</section>
+
+<section id="report">
+ <div class="tag"><i style="background:var(--cpu)"></i>OUTPUT · the report</div>
+ <h2>One command records. One page answers.</h2>
+ <p class="intro">Every recording becomes a single self-contained HTML page: findings in plain sentences first, then the
+ slowest requests as timelines, then a flame graph that crosses processes.</p>
+ <div class="rx rv">
+  <div class="rx-top"><i></i><i></i><i></i><div class="rx-tabs" id="rxt"></div></div>
+  <div class="rx-body"><a href="sample-report.html"><img id="rxi" src="img/finding.png" alt=""></a></div>
+  <div class="rx-note" id="rxn"></div>
+ </div>
+ <p class="src">The real report pages: <a href="sample-report.html">before the fix</a> · <a href="sample-report-after.html">after</a> · <a href="diff-lock.html">diff</a> · <a href="zstd-report.html">unmodified zstd</a>. A long-standing question: in 2009 a developer on the openqnx forum was told "so although you get two threads, they are executed serially through io_devctl".</p>
+</section>
+
+<section id="ci">
+ <div class="tag"><i style="background:var(--run)"></i>EXIT_STATUS · CI</div>
+ <h2>Fixed once. Kept fixed in CI.</h2>
+ <div class="two">
+  <div><p class="intro" style="margin-top:0"><code>qperf check</code> reads a saved recording and applies pass/fail rules, with an
+  exit status and JUnit XML for any CI system. The rule that matters on an RTOS: urgent requests should not wait behind
+  lower-priority ones. On fresh recordings it failed in 5 of 5 recordings of the planted lock mistake and passed in 5 of 5 of the fixed build (<a href="https://github.com/py-tr/qperf/blob/main/docs/evidence/ab-2026-12-15/README.md">evidence</a>).</p>
+  <div class="rows" style="margin-top:22px">
+   <div class="row"><div class="a">waits behind lower priority</div><div class="b">share of a priority level's request time spent waiting for a lock while the same server served a lower-priority request <span class="mono">--max-behind-lower</span></div></div>
+   <div class="row"><div class="a">lock share</div><div class="b">share of request time waiting for a lock <span class="mono">--max-lock-share</span></div></div>
+   <div class="row"><div class="a">trace complete</div><div class="b">no kernel-trace buffers lost</div></div>
+  </div></div>
+  <div class="term rv" id="term"><div class="term-top"><i></i><i></i><i></i></div><pre id="tp"></pre></div>
+ </div>
+</section>
+
+<section id="inside">
+ <div class="tag"><i style="background:var(--wait)"></i>SYSTEM · inside</div>
+ <h2>Built on thread priorities, message passing and resource managers.</h2>
+ <div class="feat rv">
+  <div class="ft"><span class="ic" style="background:#4c8dff22;color:var(--accent)">ThreadCtlExt</span><h3>Holds one thread at a time</h3><p>Copies its registers and stack through procfs, then releases it. <span class="mono">qps.c · sample_hold()</span></p></div>
+  <div class="ft"><span class="ic" style="background:#8f9cf022;color:var(--wait)">tracelogger</span><h3>The kernel event trace</h3><p>libtraceparser: which thread received and replied to each message. <span class="mono">qjoin.c · cb_rx()</span></p></div>
+  <div class="ft"><span class="ic" style="background:#f2c14e22;color:var(--cpu)">priorities</span><h3>Priority per message hop</h3><p>At receive, and the highest during the request: raises are visible per request.</p></div>
+  <div class="ft"><span class="ic" style="background:#ff6b6b22;color:var(--lock)">resmgr</span><h3>Into resource managers</h3><p>A plain <code>read()</code> followed into the pool thread and <code>io_read</code>. <span class="mono">qd_sensor.c</span></p></div>
+  <div class="ft"><span class="ic" style="background:#3ecf8e22;color:var(--run)">.eh_frame</span><h3>No frame pointers needed</h3><p>Stripped <code>-O2</code> binaries unwind; build-ids are checked against the host copies.</p></div>
+  <div class="ft"><span class="ic" style="background:#ffffff14;color:var(--ink)">on -A</span><h3>Unprivileged, on two architectures</h3><p>Root only starts it, with procmgr abilities; the cross-process ones limited to one uid. Checked on x86_64 and aarch64.</p></div>
+ </div>
+ <div class="rv" style="margin-top:28px"><img src="img/how-it-works.png" alt="qperf on the QNX target and on the host" style="border-radius:14px;border:1px solid var(--line);display:block"></div>
+ <p class="src"><a href="https://github.com/py-tr/qperf/blob/main/QNX-EVIDENCE.md">Every QNX interface with its file and function →</a> · also <code>qperf diff</code>, <code>qperf watch</code> (keeps the window with a rare slow request) and <code>qperf mcp</code> (a coding agent can query a saved recording, on the host).</p>
+</section>
+
+<section id="trust">
+ <div class="tag"><i style="background:var(--run)"></i>VERIFY · why you can trust it</div>
+ <h2>Checked against ground truth, with controls.</h2>
+ <div class="feat rv">
+  <div class="ft"><span class="ic" style="background:#4c8dff22;color:var(--accent)">18 / 18</span><h3>The join, against the servers' own logs</h3><p>Each demo server logs which thread served each message. 18 of 18 hop checks at 100.00 %, 0 samples on a wrong thread; x86_64 and aarch64. <span class="mono">check/join_check.py</span></p></div>
+  <div class="ft"><span class="ic" style="background:#3ecf8e22;color:var(--run)">5 / 5 · 5 / 5</span><h3>A control, not one before/after</h3><p>Fresh recordings: <code>qperf check</code> failed in 5 of 5 with the planted lock and passed in 5 of 5 fixed. <a href="https://github.com/py-tr/qperf/blob/main/docs/evidence/ab-2026-12-15/README.md">evidence</a></p></div>
+  <div class="ft"><span class="ic" style="background:#f2c14e22;color:var(--cpu)">613,577</span><h3>Holding threads, safely</h3><p>10-minute stress run: 0 errors, 0 unstable samples, 0 threads left held. A second register read checks every sample; one priority above its targets, memory locked.</p></div>
+  <div class="ft"><span class="ic" style="background:#ff6b6b22;color:var(--lock)">no vacuous pass</span><h3>Checks that cannot pass by accident</h3><p>The kill test needs a thread really left held and then freed; the non-root test needs a root-owned program refused; the accuracy test needs a stale binary refused.</p></div>
+  <div class="ft"><span class="ic" style="background:#8f9cf022;color:var(--wait)">bounds.conf</span><h3>Bands before results</h3><p>Every pass band is dated; one was added after a failed run (12 Dec) and two after earlier runs had been seen, and each says so. A loaded run that missed a band kept the band and ran again.</p></div>
+  <div class="ft"><span class="ic" style="background:#ffffff14;color:var(--ink)">honest</span><h3>The report says what it could not see</h3><p>Lost trace buffers come first; samples read after a thread blocked are labelled; every stack carries its unwind stop reason. 31 unit tests, mutation-checked.</p></div>
+ </div>
+ <p class="src">QEMU, indicative. Every run states why it stopped: finished, time cap, error or crash.</p>
+</section>
+
+<section id="proof">
+ <div class="tag"><i style="background:var(--run)"></i>PASS · proof</div>
+ <h2>26 checks boot QNX 8.0.</h2>
+ <p class="intro">Each check boots QNX OS 8.0 in QEMU and prints pass or fail against a band written down and dated before the run (exceptions are noted in bounds.conf). Full run on
+ 12 Dec: 25 passed, and the 26th passed on a re-run after a fix to its own test script; the quick set passed again on the final code.</p>
+ <div class="checks rv" id="checks"></div>
+ <p class="src">The join: 100 % of reply-blocked samples matched the servers' own logs (gate ≥ 99 %), 3 of 3 boots · unwinding:
+ every sample of known call chains correct, and unmodified stripped zstd 1.6.0 unwound to every thread's entry point · the
+ project's own test programs, QEMU; indicative. <a href="details.html">Technical details and evidence →</a></p>
+</section>
+
+<section id="video">
+ <div class="tag"><i style="background:var(--accent)"></i>PLAY · film</div>
+ <h2>qperf in under three minutes.</h2>
+ <div class="video" id="film" data-video-id=""><img src="img/trace-off-on.png" alt="Sampling only, left; with the kernel event trace, right"><div class="vp"><span class="pb">▶</span><span>The film is linked from the submission page.<br>Meanwhile: <a href="#replay">replay a slow request</a> · <a href="slides.html">slides</a></span></div></div>
+</section>
+
+<section id="try">
+ <div class="tag"><i style="background:var(--cpu)"></i>EXEC · try it</div>
+ <h2>Start in one minute.</h2>
+ <div class="tries">
+  <div class="try"><h3>Without QNX · or <a href="https://codespaces.new/py-tr/qperf">in Codespaces</a></h3><button class="copy">copy</button><pre>git clone https://github.com/py-tr/qperf
+cd qperf && pip install pyelftools
+sh check/try-without-qnx.sh</pre></div>
+  <div class="try"><h3>On a QNX 8.0 target</h3><button class="copy">copy</button><pre>make
+./qperf record --target root@my-qnx-box \
+  -p qd_reader,qd_sensor,qd_worker -d 10 \
+  --bin build/x86_64/ --sysroot DIR \
+  --sysroot $QNX_TARGET/x86_64 -o report.html</pre></div>
+  <div class="try"><h3>In CI · GitHub Action</h3><button class="copy">copy</button><pre>- uses: py-tr/qperf@main
+  with:
+    recording: rec/
+    args: --max-lock-share 0.2
+          --max-request-us 30=3000</pre></div>
+ </div>
+ <p class="src">Host: Linux with Python 3 (QNX SDP 8.0 to build the target programs) · <a href="https://github.com/py-tr/qperf#quick-start-host-linux-x86_64-with-qnx-sdp-80-qemukvm-python-3">Quick start</a> · <a href="https://github.com/py-tr/qperf/blob/main/docs/walkthrough.md">30-minute codelab</a></p>
+</section>
+
+<section>
+ <div class="tag"><i style="background:var(--mut)"></i>FAQ</div>
+ <h2>Good to know.</h2>
+ <details><summary>Do I need to rebuild or instrument my programs?</summary><p>No. qperf samples unmodified processes; stacks unwind from <code>.eh_frame</code>. It needs host copies of the binaries (or their .sym files) to name functions.</p></details>
+ <details><summary>Does it need root?</summary><p>It runs as an unprivileged user; root only starts it. The sampler and tracelogger are started by root with five procmgr abilities; the three that read other processes are limited to that user (checked on x86_64 and aarch64).</p></details>
+ <details><summary>What does it not do?</summary><p>It joins synchronous send / receive / reply; deferred replies, pulses and messages already in flight when the trace starts are not joined. It records no lock owner, so the holder in a lock finding is inferred. <a href="https://github.com/py-tr/qperf/blob/main/LIMITS.md">LIMITS.md</a></p></details>
+ <details><summary>Where has it been tested?</summary><p>On QNX OS 8.0 in QEMU (x86_64 and aarch64), with the project's own demo and test programs and unmodified zstd. Not on real hardware.</p></details>
+</section>
+
+<div class="endcta">
+ <h2 style="margin-top:0">Find the thread. Fix the wait. Keep it fixed.</h2>
+ <div class="btns"><a class="btn go" href="sample-report.html">Open the real report</a><a class="btn" href="https://github.com/py-tr/qperf/blob/main/docs/walkthrough.md">Follow the codelab (30 min)</a><a class="btn" href="slides.html">Slides</a><a class="btn" href="https://github.com/py-tr/qperf">Source on GitHub ↗</a></div>
+</div>
+</main>
+
+<footer class="wrap">qperf · Apache-2.0 · <a href="https://github.com/py-tr/qperf">github.com/py-tr/qperf</a> · <a href="details.html">Details and evidence</a> · <a href="slides.html">Slides</a> (<a href="qperf-slides.pdf">PDF</a>)<br>
+Recorded on the project's own demo and test programs on QNX OS 8.0 in QEMU, not on hardware; figures are indicative and
+describe these programs on an emulator, not QNX components. qperf is one of several separate projects by one entrant; they share no code.</footer>
+
+<script>
+const R={"client": "qd_reader (299029) tid 3", "rows": [{"comm": "qd_reader", "tid": 3, "bars": [], "runs": [], "gaps": [], "marks": []}, {"comm": "qd_sensor", "tid": 2, "bars": [[0.0, 1.0, "[MsgSend → qd_sensor tid 2 · prio 10→30]"]], "runs": [[0.0, 0.0003], [0.5541, 0.5918], [0.9884, 0.9904], [0.9994, 1.0]], "gaps": [[0.0003, 0.5365, "MUTEX"], [0.5365, 0.5541, "READY"], [0.5918, 0.9815, "REPLY"], [0.9815, 0.9884, "READY"], [0.9904, 0.9994, "READY"]], "marks": []}, {"comm": "qd_worker", "tid": 2, "bars": [[0.5919, 0.9814, "[MsgSend → qd_worker tid 2 · prio 10→30]"]], "runs": [[0.0, 0.1276], [0.1626, 0.1864], [0.1974, 0.2939], [0.2951, 0.375], [0.3918, 0.5306], [0.5918, 0.592], [0.5928, 0.8834], [0.8842, 0.9884]], "gaps": [[0.1276, 0.1626, "RECEIVE"], [0.1864, 0.1974, "READY"], [0.2939, 0.2951, "READY"], [0.375, 0.3918, "RECEIVE"], [0.5306, 0.5918, "RECEIVE"], [0.592, 0.5928, "READY"], [0.8834, 0.8842, "READY"], [0.9884, 1.0, "RECEIVE"]], "marks": []}]};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COL={MUTEX:"var(--lock)",MUON_MUTEX:"var(--lock)",CONDVAR:"var(--lock)",SEM:"var(--lock)",READY:"var(--cpu)",REPLY:"var(--wait)",SEND:"var(--wait)"};
+const lanes=[{who:"qd_reader",sub:"thread 3 · read()",segs:[[0,1,"var(--wait)"]],b0:0,b1:1}];
+for(const r of R.rows.slice(1)){const [b0,b1]=r.bars.length?[r.bars[0][0],r.bars[0][1]]:[0,1];const segs=[];
+ for(const [a,b] of r.runs){const lo=Math.max(a,b0),hi=Math.min(b,b1);if(hi>lo)segs.push([lo,hi,"var(--run)"]);}
+ for(const [a,b,s] of r.gaps){const lo=Math.max(a,b0),hi=Math.min(b,b1);if(hi>lo&&COL[s])segs.push([lo,hi,COL[s]]);}
+ segs.sort((x,y)=>x[0]-y[0]);lanes.push({who:r.comm,sub:(r.comm==="qd_sensor"?"pool thread ":"thread ")+r.tid,segs,b0,b1});}
+const s=lanes[1],w=lanes[2];const lockEnd=Math.max(...s.segs.filter(x=>x[2]==="var(--lock)").map(x=>x[1]));
+const EV=[[0,"Received","qd_sensor pool thread 2 gets the read"],[0.002,"Waits for the lock",Math.round(lockEnd*100)+" % of the request"],
+ [lockEnd,"Runs io_read","the lock is handed over"],[w.b0,"Calls the worker","MsgSend to qd_worker thread 2"],[w.b1,"Reply","the read returns"]];
+const LOG=[[0,"RECEIVE","var(--accent)","qd_sensor pool thread 2 ← read() from qd_reader"],[0.002,"MUTEX","var(--lock)","waits for the attribute lock"],
+ [lockEnd,"RUNNING","var(--run)","io_read · priority reached 30"],[w.b0,"MsgSend","var(--wait)","→ qd_worker thread 2"],[w.b0+0.01,"RUNNING","var(--run)","qd_worker · worker_compute"],[w.b1,"REPLY","var(--accent)","read() returns to qd_reader"]];
+const tvb=document.getElementById('tvb'),tvl=document.getElementById('tvl'),tvt=document.getElementById('tvt');
+for(const l of lanes){const d=document.createElement('div');d.className='tl';d.innerHTML=`<div class="who">${l.who}<small>${l.sub}</small></div><div class="trk">${l.segs.map(g=>`<div class="sg" style="left:${g[0]*100}%;width:${(g[1]-g[0])*100}%;background:${g[2]}" data-a="${g[0]}" data-b="${g[1]}"></div>`).join('')}</div>`;tvb.appendChild(d);}
+LOG.forEach(e=>{const d=document.createElement('div');d.innerHTML=`<b style="color:${e[2]}">${e[1].padEnd(8,' ')}</b> ${e[3]}`;tvl.appendChild(d);});
+function heroAt(x){tvb.querySelectorAll('.sg').forEach(g=>{const a=+g.dataset.a,b=+g.dataset.b;g.style.transform=`scaleX(${Math.max(0,Math.min(1,(x-a)/(b-a)))})`;});
+ tvt.textContent=Math.round(x*100)+' %';[...tvl.children].forEach((d,i)=>d.classList.toggle('on',x>=LOG[i][0]));}
+if(RM)heroAt(1);else{let t0=null;const loop=n=>{if(t0===null)t0=n;heroAt(Math.min(1,((n-t0)%9000)/7000));requestAnimationFrame(loop);};requestAnimationFrame(loop);}
+const T=document.getElementById('tracks');
+for(const l of lanes){const d=document.createElement('div');d.className='lane';d.innerHTML=`<div class="who">${l.who}<small>${l.sub}</small></div><div class="track">${l.segs.map(g=>`<div class="seg" style="left:${g[0]*100}%;width:${(g[1]-g[0])*100}%;background:${g[2]}"></div>`).join('')}</div>`;T.appendChild(d);}
+const ph=document.createElement('div');ph.className='phb';T.appendChild(ph);
+const E=document.getElementById('ev');EV.forEach(e=>{const b=document.createElement('button');b.innerHTML=`<b>${e[1]}</b>${e[2]}`;b.onclick=()=>{stop();set(e[0]);};E.appendChild(b);});
+const P=document.getElementById('pct');let t=0,raf=null;
+function set(x){t=x;const tr=T.querySelector('.track');ph.style.left=(tr.offsetLeft+x*tr.offsetWidth)+'px';P.textContent=Math.round(x*100)+' % of the request';
+ [...E.children].forEach((b,i)=>b.classList.toggle('on',x>=EV[i][0]&&(i===EV.length-1||x<EV[i+1][0])));}
+function stop(){cancelAnimationFrame(raf);raf=null;document.getElementById('play').textContent='▶ Play';}
+document.getElementById('play').onclick=()=>{if(raf){stop();return;}if(t>=1)t=0;document.getElementById('play').textContent='❚❚ Pause';let last=performance.now();
+ const step=n=>{t=Math.min(1,t+(n-last)/7000);last=n;set(t);if(t<1)raf=requestAnimationFrame(step);else stop();};raf=requestAnimationFrame(step);};
+set(0);addEventListener('resize',()=>set(t));
+const svg=document.getElementById('ssvg'),scap=document.getElementById('scap');const CAPS=['sampling only','+ kernel event trace','MUTEX · 3291 of 3294','after the fix · qperf diff'];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const k=+e.target.dataset.s;document.querySelectorAll('.stp').forEach(x=>x.classList.toggle('on',x===e.target));svg.setAttribute('class','s'+k);scap.textContent=CAPS[k];}}),{rootMargin:'-45% 0px -45% 0px'});
+document.querySelectorAll('.stp').forEach(x=>io.observe(x));document.querySelector('.stp').classList.add('on');
+const TABS=[["findings","img/finding.png","Findings first: where the request time went, the framework function the pool threads wait in, and the documented fix."],
+ ["timelines","img/timeline.png","The slowest requests as timelines, from the kernel trace: red is waiting for a lock."],
+ ["flame graph","img/flamegraph-read.png","One flame graph across three processes: read() → pool thread → io_read → worker thread."],
+ ["diff","img/diff-lock.png","qperf diff of two recordings: the lock wait disappears after the fix."],
+ ["third-party","img/zstd.png","Unmodified zstd 1.6.0, stripped, no frame pointers: every stack unwound to its thread's entry point."]];
+const rxt=document.getElementById('rxt'),rxi=document.getElementById('rxi'),rxn=document.getElementById('rxn');
+TABS.forEach((tb,i)=>{const b=document.createElement('button');b.textContent=tb[0];b.onclick=()=>{[...rxt.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');rxi.src=tb[1];rxi.alt=tb[2];rxn.textContent=tb[2];};rxt.appendChild(b);if(!i)b.click();});
+const TL=[["k","$ ./qperf check before/ --max-lock-share 0.2"],["","PASS  trace complete"],["f","FAIL  waits behind lower priority: priority-30 requests to qd_sensor: 49.9 % ... limit 1.0 %"],["f","FAIL  lock share: qd_sensor 65.4 % of request time waiting for a lock; limit 20.0 %"],["c","exit status 1"],["",""],
+ ["c","# the fix in io_read(): iofunc_attr_unlock() before MsgSend, iofunc_attr_lock() after"],["",""],
+ ["k","$ ./qperf check after/ --max-lock-share 0.2"],["p","PASS  waits behind lower priority: priority-30 requests to qd_sensor: 0.0 %"],["p","PASS  lock share: qd_sensor 0.0 %"],["c","exit status 0"],["",""],["k","# on fresh recordings: planted lock FAIL in 5 of 5 · fixed PASS in 5 of 5"]];
+const tp=document.getElementById('tp');let typed=false;const html=n=>TL.slice(0,n).map(l=>`<span class="${l[0]}">${l[1]}</span>`).join('\n');
+function type(){if(typed)return;typed=true;if(RM){tp.innerHTML=html(TL.length);return;}let i=0,j=0;
+ const tick=()=>{if(i>=TL.length){tp.innerHTML=html(TL.length)+'<span class="cur"></span>';return;}const [c,txt]=TL[i];
+  if(c==="k"&&j<txt.length){j+=2;tp.innerHTML=html(i)+(i?'\n':'')+`<span class="k">${txt.slice(0,j)}</span><span class="cur"></span>`;setTimeout(tick,22);return;}
+  tp.innerHTML=html(i+1);i++;j=0;setTimeout(tick,c==="k"?250:220);};tick();}
+const CK=["join boot 1","join boot 2","join boot 3","join-rm boot 1","join-rm boot 2","join-rm boot 3","bias 1 vCPU boot 1","bias 1 vCPU boot 2","bias 1 vCPU boot 3","bias 2 vCPU boot 1","bias 2 vCPU boot 2","bias 2 vCPU boot 3","accuracy boot 1","accuracy boot 2","accuracy boot 3","record (root)","record (non-root)","record (resource manager)","aarch64 accuracy boot 1","aarch64 accuracy boot 2","aarch64 accuracy boot 3","aarch64 join-rm boot 1","aarch64 join-rm boot 2","aarch64 join-rm boot 3","aarch64 record (rm)"];
+const CG=document.getElementById('checks');CK.forEach(n=>CG.insertAdjacentHTML('beforeend',`<div class="ck"><b>PASS</b>${n}</div>`));
+CG.insertAdjacentHTML('beforeend','<div class="ck fail"><b>FAIL</b>q1 sampler, 600 s: race in its test script</div><div class="ck"><b>PASS</b>q1 re-run after the script fix</div><div class="ck"><b>PASS</b>quick set on the final code</div>');
+const rv=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');if(e.target.id==='term')type();
+ e.target.querySelectorAll('[data-count]').forEach(el=>{if(RM)return;const N=+el.dataset.count,suf=el.dataset.suf||'';let st=null;const f=n=>{if(st===null)st=n;const k=Math.min(1,(n-st)/1100);el.textContent=Math.round(N*(1-Math.pow(1-k,3)))+suf;if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);});
+ rv.unobserve(e.target);}),{threshold:.25});
+document.querySelectorAll('.rv').forEach(x=>rv.observe(x));
+document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='copied';setTimeout(()=>b.textContent='copy',1400);});
+// Film: set data-video-id on #film to the YouTube id to embed it.
+(function(){var f=document.getElementById('film');var id=f&&f.dataset.videoId;if(!id)return;
+f.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'" title="qperf in under three minutes" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>';})();
+</script>
+</body></html>

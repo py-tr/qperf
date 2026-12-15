@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="qperf check slow-5.rec" tests="5" failures="2">
+  <testcase classname="qperf.check" name="trace complete"></testcase>
+  <testcase classname="qperf.check" name="waits behind lower priority: priority-30 requests to qd_sensor (282644)"><failure message="49.9 % of their time waiting for a lock while one other thread served a lower-priority request (priority 10); 3557 of 3559 requests; limit 1.0 %">49.9 % of their time waiting for a lock while one other thread served a lower-priority request (priority 10); 3557 of 3559 requests; limit 1.0 %</failure></testcase>
+  <testcase classname="qperf.check" name="waits behind lower priority: priority-30 requests to qd_worker (282643)"></testcase>
+  <testcase classname="qperf.check" name="lock share: qd_sensor (282644)"><failure message="65.7 % of request time waiting for a lock; limit 20.0 %">65.7 % of request time waiting for a lock; limit 20.0 %</failure></testcase>
+  <testcase classname="qperf.check" name="lock share: qd_worker (282643)"></testcase>
+</testsuite>

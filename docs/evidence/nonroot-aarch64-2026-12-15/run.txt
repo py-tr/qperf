@@ -1,0 +1,29 @@
+start 16:04:37Z; qemus before: 0
+record boot 1: start 16:04:40Z, qemus before: 0
+qperf: sampling qd_client (286741), qd_gateway (278552), qd_worker (278551) for 8 s
+QPS-RESULT mode=hold hz=100 dur_s=8.0 rounds=800 achieved_hz=100.0 targets=3 samples=8800 gone_threads=0 errors=0 e_hold=0 e_stat=0 e_greg=0 e_read=0 e_cont=0 e_stop=0 e_run=0 e_enum=0 errno(hold,stat,greg,read,cont,stop,run,enum)=0,0,0,0,0,0,0,0 short_reads=8800 wait_timeouts=0 ring_drops=0 win_avg_us=360.4 win_max_us=3265.9 over_max_hold=20 max_hold_us=2000 late_max_us=240.4 prio=30 maxp=30 mloc
+qperf: report written to ~/e3-qperf-aarch64le/out/record-boot1.html (raw files in ~/e3-qperf-aarch64le/out/record-boot1)
+samples read: 8800   counted in this view: 1150   on-CPU source: trace intervals (incl. 208 whose CPU qps itself took)
+avg frames per stack: 3.0
+unwind stop reasons: end-of-stack=2214
+server samples shown under their client: 1035 (hops joined 1632, client not sampled 0, client read outside the request 575)
+on a CPU when sampled, but blocked before it was read (stack shows the blocking call; labelled): 110
+messages whose server thread was raised in priority while serving: 346   served below the client's priority: 0
+
+ self%  total%  function
+  78.8    78.8  worker_compute
+   8.9     8.9  MsgReceive
+   5.0     5.0  gateway_check
+   2.9    57.7  MsgSend
+   1.7     1.7  SchedGet_r
+   1.2     1.2  MsgReply
+   1.2     1.2  gateway_pack
+   0.2    98.7  serve
+   0.1     0.1  client_prepare
+FINDING: Requests to qd_gateway (278552) spent 27 % of their time ready but not running: higher-priority threads had the CPUs.
+FINDING: Requests to qd_gateway (278552) spent 66 % of their time waiting on the next server: follow its seam in the flame graph.
+FINDING: Requests to qd_worker (278551) spent 23 % of their time ready but not running: higher-priority threads had the CPUs.
+FINDING: Requests to qd_worker (278551) spent 75 % of their time running: the cost is its own code; see its functions under the seam.
+non-root negative control: recording a root-owned process was refused (rc 1) -> PASS
+record boot 1: STOP REASON: finished (record rc=0); qemu stopped by PID
+rc=0 end 16:07:11Z; qemus after: 1

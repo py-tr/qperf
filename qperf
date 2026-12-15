@@ -1,0 +1,5 @@
+#!/bin/sh
+# qperf launcher: runs the host tool from this checkout (needs Python 3 and pyelftools).
+# Copyright 2026 the qperf authors. SPDX-License-Identifier: Apache-2.0
+here=$(cd "$(dirname "$0")" && pwd)
+PYTHONPATH="$here/host${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m qperf "$@"

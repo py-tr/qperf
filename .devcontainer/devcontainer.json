@@ -1,0 +1,6 @@
+{
+  "name": "qperf: try it without QNX",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install pyelftools",
+  "postAttachCommand": "echo 'Run: sh check/try-without-qnx.sh'"
+}

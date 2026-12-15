@@ -1,0 +1,28 @@
+join start 16:15:48Z; qemus before: 0
+boot 1: start 16:15:52Z, host qemus running before: 0
+boot 1: STOP REASON: finished; qemu stopped by PID after the end marker; wall 66s; log ~/e3-qperf-aarch64le/out/serial-join-boot1.txt
+pids client=372758 gateway=282644 worker=282643; rc qps=0 client=0 qjoin=0; cycles/s=62500000; tol=625 cycles
+qjoin: {"type": "qjoin_summary", "rc": 0, "parse_error": 0, "thread_events": 1048676, "received": 14713, "pulses": 468, "no_running_thread": 0, "replied": 14713, "replied_by_other_thread": 0, "reply_unmatched": 5, "receive_without_reply": 0, "open_at_end": 0, "qps_rounds": 1492, "dropped_buffers": 0, "clock_mismatch": 0, "cpus": 2, "thread_table_full": 0, "open_table_full": 0}
+records: samples=16412 ipc=14713 gt=14718 (lines in file: s=16416 ipc=56782)
+(a) ground-truth messages inside the trace: 14712 (plus 0 already being served when the trace started, and 0 received in the trace's first 50 ms on a CPU whose trace had not begun: only their reply is in the trace); found in trace: 14712; same server thread: 14712; log time minus trace time: median 4.2 us, max 13480.5 us, min 1.2 us
+(c) hop1 client->gateway: server-thread samples inside a logged message 3820, attributed by the report's join to the logged client thread 3820 (100.00 %) -> PASS
+(c) hop2 gateway->worker: server-thread samples inside a logged message 2136, attributed by the report's join to the logged client thread 2136 (100.00 %) -> PASS
+(b) hop1 client->gateway: REPLY-blocked samples 3825, joined to the right server thread 3825 (100.00 %; checked through their message's log entry: 19), wrong 0, not joined 0; without any log entry (not counted) 10; SEND-blocked (queued, not joined by design) 0 -> PASS
+(b) hop2 gateway->worker: REPLY-blocked samples 2332, joined to the right server thread 2332 (100.00 %; checked through their message's log entry: 99), wrong 0, not joined 0; without any log entry (not counted) 17; SEND-blocked (queued, not joined by design) 99 -> PASS
+JOIN GATE: PASS
+join rc=0 end 16:17:03Z; qemus after: 0
+
+q1 start 16:17:03Z; qemus before: 0
+boot 1: start 16:17:05Z, host qemus running before: 0
+boot 1: STOP REASON: finished; qemu stopped by PID after the end marker; wall 794s; log ~/e3-qperf-aarch64le/out/serial-q1-boot1.txt
+C1-long-hold               PASS    dur_s=600.0 samples=572755 achieved_hz=93.8 errors=0 unstable=0 held_after=0 qps_rc=0 busy_rc=0 churn_rc=0
+C2-target-exit             PASS    qps_rc=0 target_rc=3 samples=9061 dur_s=9.1 errors=0 unstable=0
+C3-target-kill             PASS    qps_rc=0 target_rc=137 samples=4128 errors=0 gone_targets=1
+C4-qps-sigterm             PASS    qps_rc=0 held_rc=0 target_rc=0
+C5-qps-sigkill-release     PASS    iterations=10 held_after_kill=1 all_released_and_exited=yes
+C6-refusals                PASS    pid1_rc=2 devc_pid=28676 devc_rc=2
+C7-stop-warning            PASS    qps_rc=0 held_rc=0 target_rc=0
+C8-output-file             PASS    qps_rc=0 samples=404 lines=406 (format checked on the host)
+C8-format (host)           PASS    records {'meta': 1, 'maps': 1, 'sample': 404}
+Q1 GATE: PASS
+q1 rc=0 end 16:30:19Z; qemus after: 0

@@ -1,0 +1,12 @@
+A/B start 2026-12-15T01:45:16Z qemus before: 0
+slow 1 boot=1 record_rc=0 check_exit=1 | 2 FAIL lines | 49.8 % of their time | record boot 1: STOP REASON: finished (record rc=0); qemu stopped by PID
+slow 2 boot=2 record_rc=0 check_exit=1 | 2 FAIL lines | 49.8 % of their time | record boot 2: STOP REASON: finished (record rc=0); qemu stopped by PID
+slow 3 boot=3 record_rc=0 check_exit=1 | 2 FAIL lines | 49.8 % of their time | record boot 3: STOP REASON: finished (record rc=0); qemu stopped by PID
+slow 4 boot=4 record_rc=0 check_exit=1 | 2 FAIL lines | 49.8 % of their time | record boot 4: STOP REASON: finished (record rc=0); qemu stopped by PID
+slow 5 boot=5 record_rc=0 check_exit=1 | 2 FAIL lines | 49.9 % of their time | record boot 5: STOP REASON: finished (record rc=0); qemu stopped by PID
+fixed 1 boot=5 record_rc=0 check_exit=0 | 0 FAIL lines | 0.0 % of their time | record boot 5: STOP REASON: finished (record rc=0); qemu stopped by PID
+fixed 2 boot=6 record_rc=0 check_exit=0 | 0 FAIL lines | 0.0 % of their time | record boot 6: STOP REASON: finished (record rc=0); qemu stopped by PID
+fixed 3 boot=7 record_rc=0 check_exit=0 | 0 FAIL lines | 0.0 % of their time | record boot 7: STOP REASON: finished (record rc=0); qemu stopped by PID
+fixed 4 boot=8 record_rc=0 check_exit=0 | 0 FAIL lines | 0.0 % of their time | record boot 8: STOP REASON: finished (record rc=0); qemu stopped by PID
+fixed 5 boot=9 record_rc=0 check_exit=0 | 0 FAIL lines | 0.0 % of their time | record boot 9: STOP REASON: finished (record rc=0); qemu stopped by PID
+A/B end 2026-12-15T01:58:39Z qemus left: 0

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qperf: technical details and evidence</title>
+<meta name="description" content="qperf, a stack profiler for QNX OS 8.0: joins reply-blocked samples to the kernel event trace, so a blocked read() continues into the exact server thread that received it.">
+<style>
+:root{--ink:#1d1d1f;--mut:#5f6368;--line:#e3e3e8;--blue:#2f6fde;--red:#d64545;--green:#2e7d32;--bg2:#f6f7f9}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+header{padding:44px 0 10px}
+.kicker{font-size:14px;color:var(--mut);letter-spacing:.02em}
+h1{font-size:40px;line-height:1.15;margin:8px 0 12px;max-width:900px}
+.lead{font-size:19px;color:#333;max-width:860px;margin:0 0 18px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
+.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:hover{border-color:var(--blue)}
+.badges{font-size:13px;color:var(--mut);margin-top:6px}
+.badges span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:4px 6px 0 0}
+figure{margin:22px 0}
+figure img{width:100%;border:1px solid var(--line);border-radius:8px;display:block}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:26px 0 8px}
+.stat{background:var(--bg2);border-radius:10px;padding:14px 16px;font-size:15px}
+.stat b{display:block;font-size:24px}
+.stat a{font-size:13px;color:var(--mut)}
+section{padding:30px 0;border-top:1px solid var(--line)}
+h2{font-size:26px;margin:0 0 6px}
+h2 .n{color:var(--blue);font-weight:600;margin-right:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:1fr}h1{font-size:30px}}
+pre{background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:14px 16px;overflow-x:auto;font:14px/1.5 Consolas,ui-monospace,monospace;white-space:pre-wrap}
+pre .p{color:#6a9955}pre .f{color:#f14c4c}pre .k{color:#9cdcfe}
+code{font-family:Consolas,ui-monospace,monospace;font-size:.92em;background:var(--bg2);padding:1px 4px;border-radius:4px}
+pre code{background:none;padding:0}
+a.card{display:block;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none}
+a.card:hover{border-color:var(--blue)} a.card b{color:var(--blue)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+ol.why li{margin-bottom:10px}
+.note{font-size:14px;color:var(--mut)}
+.video{position:relative;padding-top:56.25%;background:var(--bg2);border-radius:10px;overflow:hidden}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:15px}
+header{background:radial-gradient(900px 420px at 10% -20%,#2f6fde55,transparent),#0f1115;color:#fff;margin:0 calc(50% - 50vw);padding:54px calc(50vw - 50% + 22px) 44px;position:relative}
+header .kicker{color:#8fb0f0} header .lead{color:#c9d1dc} header code{background:#ffffff1a;color:#fff}
+header .btn{color:#fff;border-color:#ffffff40} header .btn.primary{background:#2f6fde;border-color:#2f6fde}
+header .badges span{color:#c9d1dc;border-color:#ffffff30}
+.hero-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:34px;align-items:center}
+.motif{width:100%;max-width:420px;justify-self:end} @media(max-width:900px){.hero-grid{grid-template-columns:1fr}.motif{display:none}}
+.stat{border-top:4px solid var(--blue)} .stat:nth-child(1){border-top-color:var(--red)} .stat:nth-child(3){border-top-color:var(--green)} .stat:nth-child(4){border-top-color:#e0782b}
+.stat b{font-size:28px}
+figure.big img{border:0;border-radius:12px;box-shadow:0 6px 24px #00000030}
+footer{padding:26px 0 44px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+
+/* qperf identity (same palette as index.html and the slides) */
+:root{--ink:#e8edf5;--mut:#9aa4b2;--line:#232a36;--blue:#4c8dff;--red:#ff6b6b;--green:#3ecf8e;--bg2:#151a23}
+body{background:linear-gradient(#ffffff06 1px,transparent 1px) 0 0/100% 48px,#0e1117;color:#e8edf5}
+a{color:#4c8dff} p,li,.lead{color:#c5cdd9} .note,figcaption,.src,.cap,.label{color:#6b7585}
+header{background:transparent!important;margin:0!important;padding:56px 0 30px!important;border-bottom:1px solid #232a36}
+header .kicker{color:#9aa4b2;font-family:ui-monospace,Consolas,monospace} header .lead{color:#c5cdd9}
+.btn{background:#151a23;color:#e8edf5;border-color:#232a36}.btn.primary{background:#4c8dff;border-color:#4c8dff;color:#fff}
+.badges span{color:#9aa4b2;border-color:#232a36}
+.stat{background:#151a23;color:#e8edf5;border-top-color:#4c8dff}.stat:nth-child(1){border-top-color:#ff6b6b}.stat:nth-child(3){border-top-color:#3ecf8e}.stat:nth-child(4){border-top-color:#f2c14e}
+section{border-top-color:#232a36} h2 .n{color:#4c8dff;font-family:ui-monospace,Consolas,monospace}
+a.card{background:#151a23;border-color:#232a36;color:#c5cdd9} a.card b{color:#4c8dff}
+code{background:#ffffff0f;color:#dfe6f1} pre{background:#090b0f!important;border:1px solid #232a36}
+figure img{border-color:#232a36}.video{background:#090b0f;border:1px solid #232a36}
+footer{border-top-color:#232a36;color:#6b7585} footer a{color:#9aa4b2}
+.motif{display:none} .hero-grid{grid-template-columns:1fr} header h1,header .lead{max-width:900px}
+</style></head><body>
+
+<div class="wrap">
+<header><div class="hero-grid"><div>
+  <div class="kicker"><a href="index.html">qperf</a> · technical details and evidence · QNX OS 8.0 · x86_64 and aarch64</div>
+  <h1>Three threads are stuck in <code>read()</code>. Which server thread has each request, and what is it waiting for?</h1>
+  <p class="lead">For engineers integrating a multi-process QNX system where one request is sometimes late. Sampling
+  alone sees three identical waits on the same server. On a microkernel a service is a process, so the time is spent
+  in another process's threads: qperf joins each reply-blocked sample to QNX's kernel event trace, so each blocked
+  request continues into the exact pool thread that received it, with that thread's
+  stack, its priority, and why it waited: a lock, a CPU, or the next server.</p>
+  <div class="btns">
+    <a class="btn primary" href="sample-report.html">Open a real report</a>
+    <a class="btn" href="#video">Watch the video (under 3 minutes)</a>
+    <a class="btn" href="#try">Try it in 1 minute, no QNX needed</a>
+    <a class="btn" href="https://github.com/py-tr/qperf">Source on GitHub</a>
+  </div>
+  <div class="badges"><span>QNX OS 8.0</span><span>unmodified, stripped binaries</span><span>no frame pointers</span><span>records as a non-root user</span><span>CI pass/fail</span><span>Apache-2.0</span></div>
+</div><svg class="motif" viewBox="0 0 560 480" font-family="Segoe UI,sans-serif" role="img" aria-label="Three read() calls, each joined to the pool thread that received it"><rect x="0" y="20" width="170" height="80" rx="14" fill="#1b2030" stroke="#8a93a3" stroke-width="4"/><text x="85" y="70" font-size="26" text-anchor="middle" fill="#fff">read()</text><path d="M170 60 L360 60" stroke="#2f6fde" stroke-width="6"/><rect x="360" y="20" width="200" height="80" rx="14" fill="#1d3561" stroke="#2f6fde" stroke-width="4"/><text x="460" y="70" font-size="24" text-anchor="middle" fill="#fff">pool thread 4</text><rect x="0" y="180" width="170" height="80" rx="14" fill="#1b2030" stroke="#8a93a3" stroke-width="4"/><text x="85" y="230" font-size="26" text-anchor="middle" fill="#fff">read()</text><path d="M170 220 L360 220" stroke="#2f6fde" stroke-width="6"/><rect x="360" y="180" width="200" height="80" rx="14" fill="#1d3561" stroke="#2f6fde" stroke-width="4"/><text x="460" y="230" font-size="24" text-anchor="middle" fill="#fff">pool thread 2</text><rect x="0" y="340" width="170" height="80" rx="14" fill="#1b2030" stroke="#d64545" stroke-width="4"/><text x="85" y="390" font-size="26" text-anchor="middle" fill="#fff">read()</text><path d="M170 380 L360 380" stroke="#2f6fde" stroke-width="6"/><rect x="360" y="340" width="200" height="80" rx="14" fill="#1d3561" stroke="#2f6fde" stroke-width="4"/><text x="460" y="390" font-size="24" text-anchor="middle" fill="#fff">pool thread 3</text></svg></div>
+</header>
+
+<figure class="big"><img src="img/proc-vs-trace.png" alt="Sampling only sees three readers waiting on one process; with the kernel event trace each read continues into the exact pool thread that received it, each waiting for a lock">
+  <figcaption>The idea: sampling sees which process a request waits on; the kernel event trace says which thread has it.</figcaption></figure>
+
+<figure>
+  <a href="sample-report.html"><img src="img/trace-off-on.png" alt="Same samples. Left: sampling only, three reader threads each waiting on qd_sensor, server thread unknown. Right: with the kernel event trace, each read continues into a different qd_sensor pool thread that waits for a lock; the priority-30 reader's request too."></a>
+  <figcaption>The same samples, without and with the kernel event trace. The urgent (priority-30) reader's request waits
+  for a lock in the same framework function as the two priority-10 readers' requests. Click for the full report.</figcaption>
+</figure>
+
+<div class="strip">
+  <div class="stat"><b>3291 of 3294</b>priority-30 requests waited for a lock while a priority-10 request was being served<br><a href="sample-report.html">the report's finding</a></div>
+  <div class="stat"><b>100 %</b>of reply-blocked samples in the checks joined to the server thread named by the servers' own logs (gate ≥ 99 %)<br><a href="https://github.com/py-tr/qperf/tree/main/check">check.sh join, join-rm</a></div>
+  <div class="stat"><b>33.3 % → 0.0 %</b>lock-wait share of all samples (waiting included), after a two-call fix<br><a href="diff-lock.html">qperf diff</a></div>
+  <div class="stat"><b>26 checks</b>that boot QNX 8.0 in QEMU: 25 passed in the full run, the 26th on a re-run after a test-script fix; the quick set passed on the final code<br><a href="img/checks.png">the run summaries</a></div>
+</div>
+<p class="note">All figures: the project's own demo and test programs, QNX OS 8.0 in QEMU; indicative only.</p>
+
+<section id="video">
+  <h2><span class="n">01</span>The video</h2>
+  <div class="video" id="video-box"><div class="ph">The film is linked from the submission page.</div></div>
+  <!-- After uploading: replace the line above with
+  <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="qperf in 3 minutes" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div> -->
+</section>
+
+<section>
+  <h2><span class="n">02</span>The finding, in one sentence</h2>
+  <figure class="big"><img src="img/finding-card.png" alt="3291 of 3294 priority-30 requests waited for a lock while a priority-10 request was being served; 50 % of their time"></figure>
+  <div class="two">
+    <div>
+      <p>The report starts with findings computed from the kernel trace. On the demo it says that
+      requests to the resource manager <code>qd_sensor</code> spent <b>65 % of their time waiting for a lock</b>, names
+      the framework function the pool threads wait in (<code>_resmgr_invoke_handler</code>), and the documented fix:
+      <code>iofunc_attr_unlock()</code> before a blocking call, <code>iofunc_attr_lock()</code> after.</p>
+      <p>Then, per request: <b>3291 of 3294 priority-30 requests waited for a lock while exactly one other pool thread
+      was serving a priority-10 request.</b> In every one of those waits that thread's priority reached 30. (QNX
+      mutexes use priority inheritance, the likely reason.) The urgent requests still waited, because the lock was held
+      across a call to another server. qperf records no lock owner, so the holder is inferred, and only when there is exactly one
+      candidate.</p>
+      <p class="note">A long-standing question: in 2009 a developer on the openqnx forum expected a multi-threaded
+      resource manager to serve a second client on another thread; the answer was "so although you get two threads,
+      they are executed serially through io_devctl".</p>
+    </div>
+    <figure style="margin:0"><a href="sample-report.html"><img src="img/finding.png" alt="The report's findings: 65 % of request time waiting for a lock, in _resmgr_invoke_handler, with the fix"></a>
+    <figcaption>The top of the report.</figcaption></figure>
+  </div>
+  <figure><a href="sample-report.html"><img src="img/timeline.png" alt="Timelines of the slowest requests: each row a thread, red where it waited for a lock"></a>
+  <figcaption>The slowest requests as timelines, from the kernel trace: when each thread ran, and why it did not (red: a lock).</figcaption></figure>
+  <figure><a href="sample-report.html"><img src="img/flamegraph-read.png" alt="Flame graph across three processes: read() continued into the qd_sensor pool thread, through io_read, into the qd_worker thread"></a>
+  <figcaption>One flame graph across three processes: read() continues into the resource manager's pool thread, through io_read, into the worker thread.</figcaption></figure>
+</section>
+
+<section>
+  <h2><span class="n">03</span>The fix, before and after</h2>
+  <figure class="big"><img src="img/fix-ci.png" alt="The two documented calls around the blocking MsgSend; qperf check fails before the fix and passes after"></figure>
+  <p>The cause is a classic resource-manager mistake, reproduced in the demo: the default <code>lock_ocb</code> callout
+  locks the attribute structure for each I/O message, and the handler kept that lock across a blocking
+  <code>MsgSend</code> to a worker. With the two documented calls, the lock wait disappears, and the next finding points
+  at the worker: the tool keeps leading.</p>
+  <figure><a href="diff-lock.html"><img src="img/diff-lock.png" alt="qperf diff before and after the fix: the MUTEX box disappears"></a>
+  <figcaption><code>qperf diff</code>: blue lost share, red gained it. <a href="sample-report-after.html">The report after the fix</a>.</figcaption></figure>
+</section>
+
+<section>
+  <h2><span class="n">04</span>As a CI check</h2>
+  <p><code>qperf check</code> turns a recording into pass/fail rules, with an exit status and JUnit XML for a CI job.
+  Real output on the two demo recordings:</p>
+<pre><code><span class="k">$ ./qperf check before/ --max-lock-share 0.2</span>
+PASS  trace complete: qjoin finished, no kernel-trace buffers lost
+<span class="f">FAIL</span>  waits behind lower priority: priority-30 requests to qd_sensor (282644): 49.9 % of their time waiting for a lock while one other thread served a lower-priority request (priority 10); 3291 of 3294 requests; limit 1.0 %
+<span class="f">FAIL</span>  lock share: qd_sensor (282644): 65.4 % of request time waiting for a lock; limit 20.0 %
+qperf check: 3 passed, 2 failed          <span class="k"># exit status 1</span>
+
+<span class="k">$ ./qperf check after/ --max-lock-share 0.2</span>
+<span class="p">PASS</span>  waits behind lower priority: priority-30 requests to qd_sensor (282644): 0.0 % of their time ...; limit 1.0 %
+<span class="p">PASS</span>  lock share: qd_sensor (282644): 0.0 % of request time waiting for a lock; limit 20.0 %
+qperf check: 5 passed, 0 failed          <span class="k"># exit status 0</span></code></pre>
+  <p class="note">Shortened: the passing rules for qd_worker are omitted in the first run, the trace and qd_worker lines in the second.</p>
+</section>
+
+<section id="try">
+  <h2><span class="n">05</span>Try it in one minute, without QNX</h2>
+  <p>Any Linux or macOS machine with Python 3 and pyelftools (<code>pip install pyelftools</code>): compare the two recordings of the demo, before and after the fix.</p>
+<pre><code>git clone https://github.com/py-tr/qperf && cd qperf
+./qperf diff docs/before.folded docs/after.folded -o diff.html</code></pre>
+  <p>On a QNX 8.0 target: <code>make</code>, then <code>./qperf record --target root@my-qnx-box -p NAMES -d 10 ...</code>
+  (see the <a href="https://github.com/py-tr/qperf#quick-start-host-linux-x86_64-with-qnx-sdp-80-qemukvm-python-3">quick start</a>
+  and the <a href="https://github.com/py-tr/qperf/blob/main/docs/walkthrough.md">30-minute codelab</a>).</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Why it is built this way</h2>
+  <ol class="why">
+    <li><b>Stack walking that needs frame pointers fails on optimised or stripped builds.</b> qperf unwinds from
+    <code>.eh_frame</code>: unmodified zstd 1.6.0 (<code>-O2</code>, stripped, no frame pointers), every stack unwound to its
+    thread's entry point (<a href="zstd-report.html">report</a>).</li>
+    <li><b><code>/proc</code> shows which server process a client waits on, not which thread served it.</b> qperf joins each
+    reply-blocked sample with the kernel's receive and reply events: 100 % against the servers' own logs, 3 of 3 boots,
+    both message hops; the <code>read()</code> demo also on aarch64.</li>
+    <li><b>Polled snapshots miss short waits and cannot attribute time to requests.</b> qperf samples at 100 Hz and builds
+    a receive-to-reply timeline per request from the trace.</li>
+    <li><b>A sampler that runs below the threads it samples under-counts busy high-priority threads.</b> The sampler runs
+    SCHED_FIFO above them and takes CPU time from the trace: within the band written before the runs, 1 and 2 vCPUs.</li>
+    <li><b>Symbols from a stale host binary give wrong names silently.</b> qperf compares build-ids read from target
+    memory and refuses a host file that differs.</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">07</span>How it works, and the QNX features it uses</h2>
+  <figure class="big"><img src="img/how-it-works.png" alt="On the QNX target the sampler qps (ThreadCtlExt hold, procfs) and tracelogger with qjoin (kernel event trace); on the host the join of each sample to its server thread, findings, timelines, flame graph, qperf check, diff and mcp"></figure>
+  <figure><img src="img/qnx-features.png" alt="Table of the QNX 8.0 features qperf uses and where in the code"></figure>
+  <p>qperf is built on QNX thread priorities, message passing and a custom resource manager.</p>
+  <p class="note">Every interface and its file and function: <a href="https://github.com/py-tr/qperf/blob/main/QNX-EVIDENCE.md">QNX-EVIDENCE.md</a>.
+  A coding agent can also query a saved recording through <code>qperf mcp</code>, a Model Context Protocol server with
+  three read-only tools.</p>
+</section>
+
+<section>
+  <h2><span class="n">08</span>All reports</h2>
+  <div class="cards">
+    <a class="card" href="sample-report.html"><b>Before the fix &rarr;</b><br>Findings, timelines, the flame graph of all samples, waiting included.</a>
+    <a class="card" href="sample-report-oncpu.html"><b>Before, time on a CPU only &rarr;</b><br>The same recording, on-CPU view.</a>
+    <a class="card" href="diff-lock.html"><b>Before and after &rarr;</b><br>A differential flame graph.</a>
+    <a class="card" href="sample-report-after.html"><b>After the fix &rarr;</b><br>The next finding points at the worker.</a>
+    <a class="card" href="zstd-report.html"><b>Third-party code: zstd &rarr;</b><br>Unmodified, stripped, four worker threads.</a>
+  </div>
+  <p class="note">Each page is one self-contained HTML file with no external resources; click a flame-graph box to zoom, hover for details.</p>
+</section>
+
+<section>
+  <h2><span class="n">09</span>Scope and limits</h2>
+  <p>Tested on QNX 8.0 in QEMU, not on real hardware or products; the message join is shown on the project's own
+  demos. It covers synchronous send / receive / reply; deferred replies, pulses and messages already in flight when
+  the trace starts are not joined. The priority shown is at receive and the highest during the request. qperf records
+  no mutex address or owner: lock findings name where threads wait, and the holder is inferred. Full list:
+  <a href="https://github.com/py-tr/qperf/blob/main/LIMITS.md">LIMITS.md</a>.</p>
+</section>
+</div>
+
+<footer><div class="wrap">
+qperf · Apache-2.0 · <a href="https://github.com/py-tr/qperf">github.com/py-tr/qperf</a><br>
+All figures on this page: the project's own demo and test programs on QNX OS 8.0 in QEMU; indicative only. They
+describe these programs on an emulator, not QNX components. qperf is one of several separate projects by one
+entrant; they share no code.
+</div></footer>
+</body></html>

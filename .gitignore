@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.kev
+*.jsonl
+*.folded
+!docs/before.folded
+!docs/after.folded
+/report*.html
+build/
+.pytest_cache/
+try-out/

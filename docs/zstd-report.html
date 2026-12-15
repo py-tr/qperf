@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>qperf report: zstd 1.6.0 (third-party open-source software, unmodified, stripped, no frame pointers) compressing with 4 worker threads, wall time</title>
+<style>
+body{font:14px/1.4 system-ui,sans-serif;margin:16px;color:#1d1d1f;background:#fff}
+h1{font-size:20px;margin:0 0 4px} h2{font-size:16px;margin:20px 0 6px}
+.meta{color:#555;margin-bottom:10px} pre{background:#f5f5f7;padding:8px;overflow:auto}
+#fg{position:relative;width:100%;border:1px solid #ddd;overflow:hidden}
+.fr{position:absolute;height:18px;box-sizing:border-box;border:1px solid #fff;overflow:hidden;white-space:nowrap;
+ font:12px/16px ui-monospace,monospace;padding:0 3px;cursor:pointer}
+.fn{background:#f3b36b}.system{background:#c9c9c9}.seam{background:#5b8def;color:#fff}.proc{background:#8fc98f}
+.note{background:#e8e0f5}.root{background:#ddd}.hit{outline:2px solid #d0021b}
+#tip{position:fixed;background:#222;color:#fff;padding:4px 8px;font-size:12px;pointer-events:none;display:none;max-width:60%}
+table{border-collapse:collapse} td,th{padding:2px 10px 2px 0;text-align:left} td.r{text-align:right}
+.legend span{display:inline-block;padding:1px 6px;margin-right:6px;font-size:12px}
+</style></head><body>
+<h1>qperf report: zstd 1.6.0 (third-party open-source software, unmodified, stripped, no frame pointers) compressing with 4 worker threads, wall time</h1>
+<p style="background:#f5f5f7;padding:6px 10px;font-size:13px">Recorded on unmodified third-party zstd 1.6.0 on QNX OS 8.0 in QEMU; indicative only. Times describe these programs on an emulator, not QNX components.</p>
+<div class="meta">view: wall · processes: zstd (348181) · rate 100 Hz · sampler procfs-hold · on-CPU from trace intervals</div>
+
+
+<h2>Flame graph</h2>
+<div class="legend"><span class="proc">process</span><span class="fn">function</span>
+<span class="seam">message seam: the server thread that served the request</span><span class="system">system code</span>
+<span class="note">note</span> &nbsp; click a box to zoom, click the bottom bar to reset &nbsp;
+<input id="q" placeholder="search function"></div>
+<div id="fg"></div><div id="tip"></div>
+<h2>Summary</h2><pre>samples read: 4005   counted in this view: 4005   on-CPU source: trace intervals
+avg frames per stack: 7.9
+unwind stop reasons: end-of-stack=4005
+server samples shown under their client: 0 (hops joined 0, client not sampled 0, client read outside the request 0)
+on a CPU when sampled, but blocked before it was read (stack shows the blocking call; labelled): 0
+messages whose server thread was raised in priority while serving: 0   served below the client&#x27;s priority: 0</pre>
+<h2>Top functions (self)</h2><table><tr><th>self %</th><th>total %</th><th>function</th></tr><tr><td class=r>50.6</td><td class=r>51.1</td><td>ZSTD_btGetAllMatches_noDict_3</td></tr><tr><td class=r>21.6</td><td class=r>21.6</td><td>ZSTD_insertBt1</td></tr><tr><td class=r>20.0</td><td class=r>20.0</td><td>ZSTDMT_compressStream_generic</td></tr><tr><td class=r>6.6</td><td class=r>58.4</td><td>ZSTD_compressBlock_opt2</td></tr><tr><td class=r>0.3</td><td class=r>0.3</td><td>ZSTD_litLengthPrice.isra.0</td></tr><tr><td class=r>0.3</td><td class=r>0.3</td><td>ZSTD_insertAndFindFirstIndexHash3</td></tr><tr><td class=r>0.3</td><td class=r>0.3</td><td>ZSTD_rawLiteralsCost.constprop.0</td></tr><tr><td class=r>0.1</td><td class=r>21.5</td><td>ZSTD_updateTree</td></tr><tr><td class=r>0.0</td><td class=r>0.0</td><td>ZSTD_encodeSequences_bmi2.constprop.0</td></tr><tr><td class=r>0.0</td><td class=r>0.0</td><td>ZSTD_recordFingerprint_1</td></tr><tr><td class=r>0.0</td><td class=r>0.0</td><td>ZSTD_optLdm_processMatchCandidate</td></tr><tr><td class=r>0.0</td><td class=r>20.0</td><td>FIO_compressFilename_srcFile</td></tr></table>
+
+<h2>Time on a CPU per thread (from the kernel trace)</h2><table><tr><th>process</th><th>pid</th><th>tid</th><th>share of trace</th></tr><tr><td>zstd</td><td class=r>348181</td><td class=r>2</td><td class=r>52.3 %</td></tr><tr><td>zstd</td><td class=r>348181</td><td class=r>3</td><td class=r>50.2 %</td></tr><tr><td>zstd</td><td class=r>348181</td><td class=r>4</td><td class=r>47.3 %</td></tr><tr><td>zstd</td><td class=r>348181</td><td class=r>5</td><td class=r>46.5 %</td></tr><tr><td>zstd</td><td class=r>348181</td><td class=r>1</td><td class=r>0.0 %</td></tr></table>
+<script>
+const T={"n": "all", "k": "root", "v": 4005, "c": [{"n": "zstd (348181) tid 1 \u00b7 prio 9", "k": "proc", "v": 801, "c": [{"n": "_start", "k": "fn", "v": 801, "c": [{"n": "main", "k": "fn", "v": 801, "c": [{"n": "FIO_compressFilename", "k": "fn", "v": 801, "c": [{"n": "FIO_compressFilename_srcFile", "k": "fn", "v": 801, "c": [{"n": "ZSTD_compressStream2", "k": "fn", "v": 800, "c": [{"n": "ZSTDMT_compressStream_generic", "k": "fn", "v": 800, "c": [{"n": "[QNX system code]", "k": "system", "v": 800, "c": [{"n": "[CONDVAR]", "k": "note", "v": 795, "c": []}]}]}]}, {"n": "[QNX system code]", "k": "system", "v": 1, "c": []}]}]}]}]}]}, {"n": "zstd (348181) tid 2 \u00b7 prio 9", "k": "proc", "v": 801, "c": [{"n": "[QNX system code]", "k": "system", "v": 801, "c": [{"n": "POOL_thread", "k": "fn", "v": 801, "c": [{"n": "ZSTDMT_compressionJob", "k": "fn", "v": 801, "c": [{"n": "ZSTD_compressContinue_public", "k": "fn", "v": 801, "c": [{"n": "ZSTD_compressContinue_internal", "k": "fn", "v": 801, "c": [{"n": "ZSTD_buildSeqStore", "k": "fn", "v": 800, "c": [{"n": "ZSTD_compressBlock_opt2", "k": "fn", "v": 800, "c": [{"n": "ZSTD_btGetAllMatches_noDict_3", "k": "fn", "v": 686, "c": [{"n": "ZSTD_insertAndFindFirstIndexHash3", "k": "fn", "v": 4, "c": []}, {"n": "ZSTD_insertBt1", "k": "fn", "v": 2, "c": []}]}, {"n": "ZSTD_litLengthPrice.isra.0", "k": "fn", "v": 6, "c": []}, {"n": "ZSTD_optLdm_processMatchCandidate", "k": "fn", "v": 1, "c": []}, {"n": "ZSTD_rawLiteralsCost.constprop.0", "k": "fn", "v": 6, "c": []}]}]}, {"n": "ZSTD_compressSeqStore_singleBlock", "k": "fn", "v": 1, "c": [{"n": "ZSTD_entropyCompressSeqStore", "k": "fn", "v": 1, "c": [{"n": "ZSTD_entropyCompressSeqStore_internal", "k": "fn", "v": 1, "c": [{"n": "ZSTD_encodeSequences_bmi2.constprop.0", "k": "fn", "v": 1, "c": []}]}]}]}]}]}]}]}]}]}, {"n": "zstd (348181) tid 3 \u00b7 prio 9", "k": "proc", "v": 801, "c": [{"n": "[QNX system code]", "k": "system", "v": 801, "c": [{"n": "POOL_thread", "k": "fn", "v": 801, "c": [{"n": "ZSTDMT_compressionJob", "k": "fn", "v": 801, "c": [{"n": "ZSTD_compressBegin_advanced_internal", "k": "fn", "v": 261, "c": [{"n": "ZSTD_compressBegin_internal", "k": "fn", "v": 261, "c": [{"n": "ZSTD_loadDictionaryContent", "k": "fn", "v": 261, "c": [{"n": "ZSTD_updateTree", "k": "fn", "v": 261, "c": [{"n": "ZSTD_insertBt1", "k": "fn", "v": 260, "c": []}]}]}]}]}, {"n": "ZSTD_compressContinue_public", "k": "fn", "v": 540, "c": [{"n": "ZSTD_compressContinue_internal", "k": "fn", "v": 540, "c": [{"n": "ZSTD_buildSeqStore", "k": "fn", "v": 538, "c": [{"n": "ZSTD_compressBlock_opt2", "k": "fn", "v": 538, "c": [{"n": "ZSTD_btGetAllMatches_noDict_3", "k": "fn", "v": 470, "c": [{"n": "ZSTD_insertAndFindFirstIndexHash3", "k": "fn", "v": 6, "c": []}, {"n": "ZSTD_insertBt1", "k": "fn", "v": 4, "c": []}]}, {"n": "ZSTD_litLengthPrice.isra.0", "k": "fn", "v": 2, "c": []}, {"n": "ZSTD_rawLiteralsCost.constprop.0", "k": "fn", "v": 3, "c": []}]}]}, {"n": "ZSTD_compressSeqStore_singleBlock", "k": "fn", "v": 1, "c": [{"n": "ZSTD_entropyCompressSeqStore", "k": "fn", "v": 1, "c": [{"n": "ZSTD_entropyCompressSeqStore_internal", "k": "fn", "v": 1, "c": [{"n": "ZSTD_encodeSequences_bmi2.constprop.0", "k": "fn", "v": 1, "c": []}]}]}]}, {"n": "ZSTD_splitBlock", "k": "fn", "v": 1, "c": [{"n": "ZSTD_recordFingerprint_1", "k": "fn", "v": 1, "c": []}]}]}]}]}]}]}]}, {"n": "zstd (348181) tid 4 \u00b7 prio 9", "k": "proc", "v": 801, "c": [{"n": "[QNX system code]", "k": "system", "v": 801, "c": [{"n": "POOL_thread", "k": "fn", "v": 801, "c": [{"n": "ZSTDMT_compressionJob", "k": "fn", "v": 801, "c": [{"n": "ZSTD_compressBegin_advanced_internal", "k": "fn", "v": 295, "c": [{"n": "ZSTD_compressBegin_internal", "k": "fn", "v": 295, "c": [{"n": "ZSTD_loadDictionaryContent", "k": "fn", "v": 295, "c": [{"n": "ZSTD_updateTree", "k": "fn", "v": 295, "c": [{"n": "ZSTD_insertBt1", "k": "fn", "v": 294, "c": []}]}]}]}]}, {"n": "ZSTD_compressContinue_public", "k": "fn", "v": 506, "c": [{"n": "ZSTD_compressContinue_internal", "k": "fn", "v": 506, "c": [{"n": "ZSTD_buildSeqStore", "k": "fn", "v": 506, "c": [{"n": "ZSTD_compressBlock_opt2", "k": "fn", "v": 506, "c": [{"n": "ZSTD_btGetAllMatches_noDict_3", "k": "fn", "v": 450, "c": [{"n": "ZSTD_insertAndFindFirstIndexHash3", "k": "fn", "v": 2, "c": []}]}, {"n": "ZSTD_litLengthPrice.isra.0", "k": "fn", "v": 2, "c": []}, {"n": "ZSTD_rawLiteralsCost.constprop.0", "k": "fn", "v": 3, "c": []}]}]}]}]}]}]}]}]}, {"n": "zstd (348181) tid 5 \u00b7 prio 9", "k": "proc", "v": 801, "c": [{"n": "[QNX system code]", "k": "system", "v": 801, "c": [{"n": "POOL_thread", "k": "fn", "v": 801, "c": [{"n": "ZSTDMT_compressionJob", "k": "fn", "v": 801, "c": [{"n": "ZSTD_compressBegin_advanced_internal", "k": "fn", "v": 307, "c": [{"n": "ZSTD_compressBegin_internal", "k": "fn", "v": 307, "c": [{"n": "ZSTD_loadDictionaryContent", "k": "fn", "v": 307, "c": [{"n": "ZSTD_updateTree", "k": "fn", "v": 307, "c": [{"n": "ZSTD_insertBt1", "k": "fn", "v": 306, "c": []}]}]}]}]}, {"n": "ZSTD_compressContinue_public", "k": "fn", "v": 494, "c": [{"n": "ZSTD_compressContinue_internal", "k": "fn", "v": 494, "c": [{"n": "ZSTD_buildSeqStore", "k": "fn", "v": 493, "c": [{"n": "ZSTD_compressBlock_opt2", "k": "fn", "v": 493, "c": [{"n": "ZSTD_btGetAllMatches_noDict_3", "k": "fn", "v": 440, "c": [{"n": "ZSTD_insertAndFindFirstIndexHash3", "k": "fn", "v": 1, "c": []}]}, {"n": "ZSTD_litLengthPrice.isra.0", "k": "fn", "v": 4, "c": []}, {"n": "ZSTD_rawLiteralsCost.constprop.0", "k": "fn", "v": 1, "c": []}]}]}, {"n": "ZSTD_splitBlock", "k": "fn", "v": 1, "c": [{"n": "ZSTD_recordFingerprint_1", "k": "fn", "v": 1, "c": []}]}]}]}]}]}]}]}]}, H=18, fg=document.getElementById('fg'), tip=document.getElementById('tip');
+let zoom=T;
+function depth(n){return 1+Math.max(0,...n.c.map(depth))}
+function draw(){
+  fg.innerHTML=''; const W=fg.clientWidth, D=depth(T); fg.style.height=(D*H)+'px';
+  const q=document.getElementById('q').value.toLowerCase();
+  function path(n,t){ if(n===t) return [n]; for(const c of n.c){const p=path(c,t); if(p) return [n,...p];} return null; }
+  const anc=path(T,zoom)||[T];
+  anc.forEach((n,i)=>box(n,0,W,i,true));
+  function box(n,x,w,d,isAnc){
+    const e=document.createElement('div'); e.className='fr '+n.k+(q&&n.n.toLowerCase().includes(q)?' hit':'');
+    e.style.left=x+'px'; e.style.width=Math.max(w,1)+'px'; e.style.top=((D-1-d)*H)+'px';
+    e.textContent=w>30?n.n:''; e.onclick=()=>{zoom=n;draw()};
+    e.onmousemove=ev=>{tip.style.display='block';tip.style.left=(ev.clientX+12)+'px';tip.style.top=(ev.clientY+12)+'px';
+      tip.textContent=n.n+' — '+n.v+' samples ('+(100*n.v/T.v).toFixed(1)+'%)'};
+    e.onmouseleave=()=>tip.style.display='none'; fg.appendChild(e);
+    if(isAnc && n!==zoom) return;
+    let cx=x; for(const c of n.c){const cw=w*c.v/n.v; if(cw>=0.5) box(c,cx,cw,d+1,false); cx+=cw;}
+  }
+}
+document.getElementById('q').oninput=draw; window.onresize=draw; draw();
+</script></body></html>

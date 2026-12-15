@@ -1,0 +1,6 @@
+PASS  trace complete: qjoin finished, no kernel-trace buffers lost
+FAIL  waits behind lower priority: priority-30 requests to qd_sensor (282644): 49.9 % of their time waiting for a lock while one other thread served a lower-priority request (priority 10); 3557 of 3559 requests; limit 1.0 %
+PASS  waits behind lower priority: priority-30 requests to qd_worker (282643): 0.0 % of their time waiting for a lock while one other thread served a lower-priority request (priority -); 0 of 7113 requests; limit 1.0 %
+FAIL  lock share: qd_sensor (282644): 65.7 % of request time waiting for a lock; limit 20.0 %
+PASS  lock share: qd_worker (282643): 0.0 % of request time waiting for a lock; limit 20.0 %
+qperf check: 3 passed, 2 failed

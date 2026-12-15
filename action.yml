@@ -1,0 +1,29 @@
+# qperf check as a reusable GitHub Action: fail a CI job when a recording breaks a rule.
+# Copyright 2026 the qperf authors. SPDX-License-Identifier: Apache-2.0
+name: qperf check
+description: "Pass/fail rules over a qperf recording of a QNX OS 8.0 system: urgent requests must not wait behind lower-priority ones; optional lock-share limit. Writes JUnit XML."
+branding:
+  icon: activity
+  color: blue
+inputs:
+  recording:
+    description: "Directory with samples.jsonl and join.jsonl (from qperf record --keep DIR)"
+    required: true
+  args:
+    description: "Extra qperf check options, e.g. --max-lock-share 0.2 --max-behind-lower 0.01"
+    required: false
+    default: ""
+  junit:
+    description: "Where to write the JUnit XML"
+    required: false
+    default: qperf-check.xml
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: python3 -m pip install --quiet pyelftools
+    - shell: bash
+      run: '"${{ github.action_path }}/qperf" check "${{ inputs.recording }}" ${{ inputs.args }} --junit "${{ inputs.junit }}"'

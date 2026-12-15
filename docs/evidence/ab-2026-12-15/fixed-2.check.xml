@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="qperf check fixed-2.rec" tests="5" failures="0">
+  <testcase classname="qperf.check" name="trace complete"></testcase>
+  <testcase classname="qperf.check" name="waits behind lower priority: priority-30 requests to qd_sensor (282644)"></testcase>
+  <testcase classname="qperf.check" name="waits behind lower priority: priority-30 requests to qd_worker (282643)"></testcase>
+  <testcase classname="qperf.check" name="lock share: qd_sensor (282644)"></testcase>
+  <testcase classname="qperf.check" name="lock share: qd_worker (282643)"></testcase>
+</testsuite>
