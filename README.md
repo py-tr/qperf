@@ -9,7 +9,7 @@ waiting for.**
 A sampling profiler I built for QNX OS 8.0. It follows a blocked client's stack into the server thread that
 received its message, across processes, without changing or rebuilding the profiled programs.
 
-[Film](https://py-tr.github.io/qperf/#video) · [Site](https://py-tr.github.io/qperf/) ·
+[Film](https://youtu.be/Q8tWRNzBE3A) · [Site](https://py-tr.github.io/qperf/) ·
 [Live report](https://py-tr.github.io/qperf/sample-report.html) · [Codelab (30 min)](docs/walkthrough.md) ·
 [Review in 5 minutes → JUDGES.md](JUDGES.md) · [Slides](https://py-tr.github.io/qperf/slides.html)
 
@@ -46,7 +46,7 @@ stack unwound to its thread's entry point.
 | 1 minute, no QNX or licence (or in [Codespaces](https://codespaces.new/py-tr/qperf)) | `sh check/try-without-qnx.sh` | the whole workflow on two real recordings shipped in the repo: findings, diff, the CI gate, a coding agent's query; HTML reports in `try-out/` |
 | 1 minute, no QNX | `sh check/replay-ab.sh` | the CI gate on two real recordings shipped in the repo: planted lock FAIL (exit 1), fixed PASS (exit 0); it also runs in [GitHub Actions](https://github.com/py-tr/qperf/actions/workflows/host-tests.yml) on every push |
 | 2 minutes | [Live report](https://py-tr.github.io/qperf/sample-report.html) | findings as sentences, slow requests as timelines, one flame graph across three processes |
-| 3 minutes | [Film](https://py-tr.github.io/qperf/#video) | the find, the two-call fix, the CI rule, the sampler code |
+| 3 minutes | [Film](https://youtu.be/Q8tWRNzBE3A) | the find, the two-call fix, the CI rule, the sampler code |
 | 5 minutes | [JUDGES.md](JUDGES.md) | each criterion with code, proof and evidence |
 | 30 minutes | [Codelab](docs/walkthrough.md) | do it yourself: record, read, fix, compare, gate |
 | A doubt | [A/B evidence](docs/evidence/ab-2026-12-15/README.md) · [LIMITS.md](LIMITS.md) | 5 + 5 fresh recordings; pass bands dated before the runs (check/bounds.conf); what qperf does not do |
@@ -385,8 +385,6 @@ Checked on x86_64 and on aarch64 ([aarch64 run, 15 Dec](docs/evidence/nonroot-aa
 [LIMITS.md](LIMITS.md) lists what qperf does not do. [QNX-EVIDENCE.md](QNX-EVIDENCE.md) lists the QNX 8.0 APIs and
 where they are used. [THIRD_PARTY.md](THIRD_PARTY.md) lists third-party software. [JUDGES.md](JUDGES.md) is a
 five-minute review path.
-
-qperf is one of several separate projects by one entrant; they share no code.
 
 ## Licence
 

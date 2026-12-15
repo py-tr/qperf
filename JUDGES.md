@@ -6,7 +6,7 @@ programs on QNX 8.0 in QEMU and are indicative; nothing was tested on real hardw
 
 ## The path
 
-1. **Watch** the film (2:55): [Film (YouTube)](https://py-tr.github.io/qperf/#video).
+1. **Watch** the film (2:55): [Film (YouTube)](https://youtu.be/Q8tWRNzBE3A).
 2. **Open the live report** of the `read()` demo: [sample-report.html](https://py-tr.github.io/qperf/sample-report.html).
    Read the findings at the top, then one timeline, then the flame graph.
 3. **Re-run the before/after comparison** (no QNX needed; Python 3 and pyelftools):
@@ -90,4 +90,4 @@ request; QNX mutexes use priority inheritance, the likely reason. 65 % is a shar
 Every QNX interface with its file and function: [QNX-EVIDENCE.md](QNX-EVIDENCE.md),
 [docs/img/qnx-features.png](docs/img/qnx-features.png). What qperf does not do: [LIMITS.md](LIMITS.md).
 
-qperf is one of several separate projects by one entrant; they share no code. Licence: Apache-2.0.
+Licence: Apache-2.0.
