@@ -283,7 +283,7 @@ img{max-width:100%}.two>*,.story>*,.hero>*{min-width:0}
  <div class="tag"><i style="background:var(--run)"></i>PASS · proof</div>
  <h2>26 checks boot QNX 8.0.</h2>
  <p class="intro">Each check boots QNX OS 8.0 in QEMU and prints pass or fail against a band written down and dated before the run (exceptions are noted in bounds.conf). Full run on
- 12 Dec: 25 passed, and the 26th passed on a re-run after a fix to its own test script; the quick set passed again on the final code.</p>
+ 12 Dec: 25 passed, and the 26th passed on a re-run after a fix to its own test script; the quick set passed again on the final code. On 15 Dec, three more checks passed on aarch64, one boot each: the raw-MsgSend join (both hops 100 %), the 600 s sampler stress run (0 threads left held) and unprivileged recording with its negative control (<a href="https://github.com/py-tr/qperf/blob/main/docs/evidence/aarch64-join-stress-2026-12-15/README.md">evidence</a>).</p>
  <div class="checks rv" id="checks"></div>
  <p class="src">The join: 100 % of reply-blocked samples matched the servers' own logs (gate ≥ 99 %), 3 of 3 boots · unwinding:
  every sample of known call chains correct, and unmodified stripped zstd 1.6.0 unwound to every thread's entry point · the

@@ -185,7 +185,7 @@ qperf check: 5 passed, 0 failed          <span class="k"># exit status 0</span><
     thread's entry point (<a href="zstd-report.html">report</a>).</li>
     <li><b><code>/proc</code> shows which server process a client waits on, not which thread served it.</b> qperf joins each
     reply-blocked sample with the kernel's receive and reply events: 100 % against the servers' own logs, 3 of 3 boots,
-    both message hops; the <code>read()</code> demo also on aarch64.</li>
+    both message hops; on aarch64 the <code>read()</code> demo on 3 boots and the raw-<code>MsgSend</code> demo on one boot (15 Dec).</li>
     <li><b>Polled snapshots miss short waits and cannot attribute time to requests.</b> qperf samples at 100 Hz and builds
     a receive-to-reply timeline per request from the trace.</li>
     <li><b>A sampler that runs below the threads it samples under-counts busy high-priority threads.</b> The sampler runs

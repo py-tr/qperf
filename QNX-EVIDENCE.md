@@ -2,7 +2,8 @@
 
 qperf is built with the QNX SDP 8.0 toolchain (`qcc -Vgcc_ntox86_64`, `-Vgcc_ntoaarch64le`) and runs its target
 parts on QNX 8.0 (tested on QNX 8.0 QEMU target images built with `mkqnximage`: x86_64 with KVM for all checks;
-aarch64 for the `read()` join, unwinding accuracy and one record run). The host part analyses data that
+aarch64 for the `read()` join, unwinding accuracy and one record run on 3 boots, and on 15 Dec the raw-`MsgSend`
+join, the sampler stress run and unprivileged recording, one boot each). The host part analyses data that
 only a QNX 8.0 target produces.
 
 ## QNX-specific APIs, by file

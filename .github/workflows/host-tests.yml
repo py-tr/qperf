@@ -5,8 +5,8 @@ jobs:
   host:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install pyelftools
@@ -18,7 +18,7 @@ jobs:
     # the reusable action (action.yml) on the fixed recording shipped in docs/evidence: must pass
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: |
           mkdir -p rec
           for f in samples join; do gzip -dc docs/evidence/ab-2026-12-15/recordings/fixed/$f.jsonl.gz > rec/$f.jsonl; done
